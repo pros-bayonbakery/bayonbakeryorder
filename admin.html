@@ -1,0 +1,2980 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bayon Bakery — Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Kantumruy Pro', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f5f5f7;
+      color: #1c1c1e;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ========================================================= */
+    /* PRODUCT PHOTO THUMBNAILS & COMPRESSOR UI                  */
+    /* ========================================================= */
+    .admin-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #f2f2f7;
+      border: 1px solid #e5e5ea;
+      flex-shrink: 0;
+    }
+
+    .admin-thumb-placeholder {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #f5f5f7;
+      border: 1px dashed #d1d1d6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #8e8e93;
+      flex-shrink: 0;
+    }
+
+    .photo-upload-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    .photo-preview-img {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .photo-upload-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .btn-photo-pick {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: #1c1c1e;
+      color: #f5c542;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      border: none;
+    }
+
+    .btn-photo-remove {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #fee2e2;
+      color: #dc2626;
+      font-size: 11px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ========================================================= */
+    /* PRODUCT TAG BADGES, COLORS & SELECTABLE ANIMATIONS        */
+    /* ========================================================= */
+    .admin-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .tag-pill {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      transform: translateZ(0);
+    }
+
+    .tag-pill .tag-icon {
+      display: inline-block;
+    }
+
+    .tag-amber   { background: #fef3c7; color: #b45309; }
+    .tag-green   { background: #dcfce7; color: #15803d; }
+    .tag-purple  { background: #f3e8ff; color: #7e22ce; }
+    .tag-red     { background: #fee2e2; color: #b91c1c; }
+    .tag-blue    { background: #dbeafe; color: #1d4ed8; }
+    .tag-orange  { background: #ffedd5; color: #c2410c; }
+    .tag-default { background: #f1f5f9; color: #334155; }
+
+    /* Selectable Animation Styles */
+    .anim-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0) 100%);
+      transform: skewX(-20deg);
+      animation: tagShimmerSweep 2.8s infinite ease-in-out;
+    }
+    .anim-pulse { animation: tagPromoPulse 2s infinite ease-in-out; }
+    .anim-pulse .tag-icon { animation: tagIconBounce 1.8s infinite ease-in-out; }
+    .anim-glow { animation: tagGoldGlow 2.4s infinite ease-in-out; }
+    .anim-bounce .tag-icon { animation: tagIconBounce 1.4s infinite ease-in-out; }
+    .anim-twinkle .tag-icon { animation: tagStarTwinkle 2s infinite ease-in-out; }
+    .anim-heartbeat { animation: tagHeartbeat 1.8s infinite ease-in-out; }
+
+    @keyframes tagPromoPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50%      { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(220, 38, 38, 0); }
+    }
+    @keyframes tagIconBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25%      { transform: translateY(-2px) rotate(-8deg); }
+      50%      { transform: translateY(0) rotate(6deg); }
+      75%      { transform: translateY(-1px) rotate(-4deg); }
+    }
+    @keyframes tagShimmerSweep {
+      0%   { left: -120%; }
+      45%  { left: 140%; }
+      100% { left: 140%; }
+    }
+    @keyframes tagGoldGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50%      { box-shadow: 0 0 7px 2px rgba(245, 158, 11, 0.45); }
+    }
+    @keyframes tagStarTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50%      { transform: scale(1.22) rotate(14deg); }
+    }
+    @keyframes tagHeartbeat {
+      0%, 100% { transform: scale(1); }
+      14%      { transform: scale(1.06); }
+      28%      { transform: scale(1); }
+      42%      { transform: scale(1.06); }
+      70%      { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tag-pill, .tag-pill::after, .tag-pill .tag-icon {
+        animation: none !important;
+      }
+    }
+
+    .tag-preview-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tag-preview-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    /* ========================================================= */
+    /* SIDEBAR NAVIGATION                                        */
+    /* ========================================================= */
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 90;
+      display: none;
+    }
+
+    .sidebar-backdrop.open { display: block; }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 245px;
+      background: #1c1c1e;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .sidebar.open { transform: translateX(0); }
+
+    .sidebar-brand {
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid #2c2c2e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sidebar-close {
+      background: #2c2c2e;
+      border: none;
+      color: #ffffff;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .sidebar-role-box {
+      padding: 10px 16px;
+      background: #252528;
+      border-bottom: 1px solid #2c2c2e;
+      font-size: 11.5px;
+      color: #d1d1d6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .role-pill-dark {
+      background: #f5c542;
+      color: #000000;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .sidebar-nav {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .side-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #d1d1d6;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .side-link:hover { background: #2c2c2e; color: #ffffff; }
+    .side-link.active { background: #f5c542; color: #000000; font-weight: 700; }
+
+    /* ========================================================= */
+    /* MAIN SHELL & TOP BAR                                      */
+    /* ========================================================= */
+    .main-shell {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .compact-topbar {
+      height: 46px;
+      background: #ffffff;
+      padding: 0 12px;
+      border-bottom: 1px solid #e5e5ea;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .btn-menu-toggle {
+      background: #f2f2f7;
+      border: 1px solid #d1d1d6;
+      color: #1c1c1e;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .current-view-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #b45309;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-add {
+      background: #f5c542;
+      color: #000;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-refresh {
+      background: #f2f2f7;
+      color: #1c1c1e;
+      border: 1px solid #d1d1d6;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ========================================================= */
+    /* SCROLLABLE PAGE BODY & KPIs                               */
+    /* ========================================================= */
+    .view-scroll-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 12px 4px;
+    }
+
+    .kpi-bar.three-col { grid-template-columns: repeat(3, 1fr); }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #e5e5ea;
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .kpi-val.green { color: #16a34a; }
+    .kpi-val.amber { color: #d97706; }
+    .kpi-val.red { color: #dc2626; }
+    .kpi-val.blue { color: #2563eb; }
+
+    .kpi-label {
+      font-size: 9.5px;
+      color: #636366;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .filter-bar {
+      padding: 6px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #d1d1d6;
+      border-radius: 9px;
+      font-size: 13px;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: #f5c542; }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .filter-pills::-webkit-scrollbar { display: none; }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 14px;
+      border: 1px solid #d1d1d6;
+      background: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #636366;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill.active {
+      background: #1c1c1e;
+      color: #ffffff;
+      border-color: #1c1c1e;
+    }
+
+    .custom-date-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px 8px;
+      flex-wrap: wrap;
+    }
+
+    .custom-date-bar.open { display: flex; }
+
+    .date-field-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #d1d1d6;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #636366;
+    }
+
+    .date-field-wrap input[type="date"] {
+      border: none;
+      outline: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1c1c1e;
+      background: transparent;
+    }
+
+    .btn-apply-date {
+      background: #f5c542;
+      color: #000000;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ========================================================= */
+    /* DEMAND SPLIT DASHBOARD                                    */
+    /* ========================================================= */
+    .demand-meta-strip {
+      padding: 0 12px 8px;
+      font-size: 11px;
+      color: #636366;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .demand-split-wrap {
+      padding: 0 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .demand-panel {
+      background: #ffffff;
+      border: 1px solid #e5e5ea;
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+    }
+
+    .demand-panel-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e5e5ea;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafafa;
+    }
+
+    .demand-panel-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .demand-count-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .demand-count-pill.hot { background: #fef3c7; color: #92400e; }
+    .demand-count-pill.zero { background: #fee2e2; color: #b91c1c; }
+
+    .demand-panel-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .demand-row {
+      border: 1px solid #f0f0f5;
+      border-radius: 11px;
+      padding: 9px 11px;
+      background: #ffffff;
+    }
+
+    .demand-row.top-rank {
+      border-color: #fde68a;
+      background: #fffdf5;
+    }
+
+    .demand-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .demand-rank-name {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rank-tag {
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 28px;
+      text-align: center;
+      padding: 2px 4px;
+      border-radius: 6px;
+      background: #f2f2f7;
+      color: #1c1c1e;
+      flex-shrink: 0;
+    }
+
+    .rank-tag.medal { background: transparent; font-size: 16px; padding: 0; }
+
+    .demand-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1c1c1e;
+      word-break: break-word;
+    }
+
+    .demand-qty-box { text-align: right; flex-shrink: 0; }
+    .demand-qty-main { font-size: 14.5px; font-weight: 700; color: #16a34a; }
+    .demand-qty-sub { font-size: 10.5px; color: #636366; font-weight: 600; }
+
+    .demand-bar-track {
+      height: 5px;
+      background: #f2f2f7;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .demand-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f5c542, #d97706);
+      border-radius: 4px;
+    }
+
+    .zero-row {
+      border: 1px solid #f0f0f5;
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+    }
+
+    .zero-row.is-out { background: #fffbeb; border-color: #fde68a; }
+
+    /* ========================================================= */
+    /* CARDS LIST (MENU, CATEGORIES, TAGS, USERS)                */
+    /* ========================================================= */
+    .list-container {
+      padding: 0 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    @media (min-width: 860px) {
+      .sidebar {
+        position: static;
+        transform: translateX(0);
+        flex-shrink: 0;
+        box-shadow: none;
+      }
+      .sidebar-close,
+      .btn-menu-toggle,
+      .sidebar-backdrop { display: none !important; }
+      #view-demand { overflow: hidden; }
+      .demand-split-wrap {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: stretch;
+        overflow: hidden;
+      }
+      .demand-panel {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .demand-panel-body { flex: 1; min-height: 0; overflow-y: auto; }
+      .filter-bar { flex-direction: row; align-items: center; }
+      .search-input { max-width: 320px; }
+      .list-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        align-content: start;
+      }
+    }
+
+    .item-card {
+      background: #ffffff;
+      border: 1px solid #e5e5ea;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .item-card.status-out { border-color: #fcd34d; background: #fffbeb; }
+    .item-card.status-no  { background: #fafafa; border-color: #fca5a5; }
+    .item-card.status-sched { background: #eff6ff; border-color: #93c5fd; }
+
+    .card-left { flex: 1; min-width: 0; }
+
+    .card-desc {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1c1c1e;
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+
+    .item-card.status-no .card-desc {
+      color: #8e8e93;
+      text-decoration: line-through;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 11.5px;
+      color: #636366;
+    }
+
+    .badge {
+      background: #f2f2f7;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .sched-badge-active   { background: #dcfce7; color: #15803d; }
+    .sched-badge-sched    { background: #dbeafe; color: #1d4ed8; }
+    .sched-badge-expired  { background: #fef3c7; color: #b45309; }
+    .sched-badge-disabled { background: #fee2e2; color: #b91c1c; }
+
+    .tag-selector-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tag-toggle-chip {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #d1d1d6;
+      background: #f9f9fb;
+      color: #3a3a3c;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tag-toggle-chip.selected {
+      background: #1c1c1e;
+      color: #f5c542;
+      border-color: #1c1c1e;
+      font-weight: 700;
+    }
+
+    .card-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-edit {
+      background: #f2f2f7;
+      border: 1px solid #d1d1d6;
+      color: #1c1c1e;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-select {
+      padding: 6px 8px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      text-align: center;
+      min-width: 92px;
+    }
+
+    .pill-select.yes { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .pill-select.out { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .pill-select.no  { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+
+    .pill-select.role-Admin      { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .pill-select.role-Manager    { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .pill-select.role-Supervisor { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .pill-select.role-User       { background: #f2f2f7; color: #374151; border: 1px solid #d1d1d6; }
+
+    .pill-select:disabled { opacity: 0.75; cursor: default; }
+
+    /* ========================================================= */
+    /* ROLE PERMISSIONS MATRIX                                   */
+    /* ========================================================= */
+    .perm-card {
+      margin: 4px 12px 28px;
+      background: #ffffff;
+      border: 1px solid #e5e5ea;
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .perm-table { width: 100%; border-collapse: collapse; min-width: 360px; }
+    .perm-table th {
+      background: #fafafa;
+      padding: 11px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1c1c1e;
+      border-bottom: 1px solid #e5e5ea;
+      text-align: center;
+    }
+    .perm-table th:first-child { text-align: left; padding-left: 14px; }
+    .perm-table td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #f2f2f7;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .perm-table td:first-child {
+      text-align: left;
+      padding-left: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1c1c1e;
+    }
+    .perm-table tr:last-child td { border-bottom: none; }
+
+    .tick-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid #d1d1d6;
+      background: #f5f5f7;
+      color: #8e8e93;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tick-btn.checked { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+    .tick-btn.locked  { background: #fef3c7; border-color: #fcd34d; color: #b45309; cursor: default; }
+    .tick-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    /* ========================================================= */
+    /* MODALS & TOAST                                            */
+    /* ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #636366;
+      margin-bottom: 4px;
+    }
+    .form-hint {
+      font-size: 11px;
+      color: #8e8e93;
+      margin-top: 3px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d1d6;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      background: #ffffff;
+    }
+    .form-control:focus { border-color: #f5c542; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-footer { display: flex; gap: 10px; margin-top: 16px; }
+
+    .btn-cancel {
+      flex: 1;
+      background: #e5e5ea;
+      color: #000;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      flex: 1;
+      background: #f5c542;
+      color: #000;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c1c1e;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 2000;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">Saved</div>
+
+  <!-- SIDEBAR BACKDROP (MOBILE) -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside id="admin-sidebar" class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-title">🥐 Bayon Admin</div>
+      <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+    </div>
+    <div class="sidebar-role-box">
+      <span>Access Level</span>
+      <span class="role-pill-dark" id="caller-role-badge">Checking...</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="side-link active" id="nav-btn-demand" onclick="switchTab('demand')">📊 Live Demand</button>
+      <button class="side-link" id="nav-btn-menu" onclick="switchTab('menu')">🥐 Menu & Stock</button>
+      <button class="side-link" id="nav-btn-categories" onclick="switchTab('categories')">🏷️ Categories</button>
+      <button class="side-link" id="nav-btn-tags" onclick="switchTab('tags')">🔖 Product Tags</button>
+      <button class="side-link" id="nav-btn-users" style="display:none;" onclick="switchTab('users')">👥 Users & Roles</button>
+      <button class="side-link" id="nav-btn-permissions" style="display:none;" onclick="switchTab('permissions')">🛡️ Permissions</button>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT SHELL -->
+  <div class="main-shell">
+    <header class="compact-topbar">
+      <div class="topbar-left">
+        <button class="btn-menu-toggle" onclick="openSidebar()" aria-label="Open Navigation">☰</button>
+        <div class="current-view-title" id="topbar-view-title">📊 Live Demand</div>
+        <span id="sync-indicator" class="sync-badge">Syncing...</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-refresh" onclick="handleHeaderRefresh()">↻ Refresh</button>
+        <button class="btn-add" id="header-add-btn" style="display:none;" onclick="handleHeaderAdd()">+ New</button>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- TAB 0: LIVE DEMAND                                        -->
+    <!-- ========================================================= -->
+    <div id="view-demand" class="view-scroll-body">
+      <div class="kpi-bar">
+        <div class="kpi-card">
+          <div class="kpi-val blue" id="kpi-dem-orders">-</div>
+          <div class="kpi-label">Valid Orders</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val green" id="kpi-dem-units">-</div>
+          <div class="kpi-label">Total Units</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val amber" id="kpi-dem-active">-</div>
+          <div class="kpi-label">Ordered SKUs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val red" id="kpi-dem-zero">-</div>
+          <div class="kpi-label">Zero-Order</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="demand-search" class="search-input" placeholder="🔍 Filter Item Name, Code, or Category..." oninput="renderDemandSplit()" />
+        <div class="filter-pills" id="demand-period-pills">
+          <button class="pill active" onclick="setDemandPeriod('today', this)">📅 Today</button>
+          <button class="pill" onclick="setDemandPeriod('yesterday', this)">⏮️ Yesterday</button>
+          <button class="pill" onclick="setDemandPeriod('week', this)">🗓️ 7 Days</button>
+          <button class="pill" onclick="setDemandPeriod('month', this)">📆 This Month</button>
+          <button class="pill" onclick="setDemandPeriod('lastmonth', this)">⏪ Last Month</button>
+          <button class="pill" onclick="setDemandPeriod('custom', this)">📅 Custom</button>
+        </div>
+      </div>
+
+      <div class="custom-date-bar" id="demand-custom-bar">
+        <label class="date-field-wrap">
+          <span>From:</span>
+          <input type="date" id="demand-start-date" />
+        </label>
+        <label class="date-field-wrap">
+          <span>To:</span>
+          <input type="date" id="demand-end-date" />
+        </label>
+        <button class="btn-apply-date" onclick="applyCustomDemandDate()">Apply</button>
+      </div>
+
+      <div class="demand-meta-strip">
+        <span id="demand-period-label">Period: Today</span>
+        <span id="demand-updated-at"></span>
+      </div>
+
+      <div class="demand-split-wrap">
+        <div class="demand-panel">
+          <div class="demand-panel-header">
+            <div class="demand-panel-title">🔥 Top Ordered (High → Low)</div>
+            <span class="demand-count-pill hot" id="badge-ordered-count">0 SKUs</span>
+          </div>
+          <div class="demand-panel-body" id="demand-ordered-list">
+            <div style="text-align:center; padding: 30px; color:#8e8e93;">Loading live demand...</div>
+          </div>
+        </div>
+
+        <div class="demand-panel">
+          <div class="demand-panel-header">
+            <div class="demand-panel-title">❄️ Zero-Order Items</div>
+            <span class="demand-count-pill zero" id="badge-zero-count">0 SKUs</span>
+          </div>
+          <div class="demand-panel-body" id="demand-zero-list">
+            <div style="text-align:center; padding: 30px; color:#8e8e93;">Checking unsold items...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: MENU & STOCK                                       -->
+    <!-- ========================================================= -->
+    <div id="view-menu" class="view-scroll-body" style="display:none;">
+      <div class="kpi-bar">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-total">-</div>
+          <div class="kpi-label">Total SKUs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val green" id="kpi-active">-</div>
+          <div class="kpi-label">In Stock</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val amber" id="kpi-out">-</div>
+          <div class="kpi-label">Out of Stock</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val red" id="kpi-disabled">-</div>
+          <div class="kpi-label">Disabled</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="menu-search" class="search-input" placeholder="🔍 Search Code, Khmer Name, Category, or Tag..." oninput="renderMenuList()" />
+        <div class="filter-pills" id="menu-filter-pills">
+          <button class="pill active" onclick="setMenuFilter('ALL', this)">All</button>
+          <button class="pill" onclick="setMenuFilter('yes', this)">✅ In Stock</button>
+          <button class="pill" onclick="setMenuFilter('out', this)">⚠️ Out of Stock</button>
+          <button class="pill" onclick="setMenuFilter('no', this)">⛔ Disabled</button>
+        </div>
+      </div>
+
+      <div class="list-container" id="menu-list-container">
+        <div style="text-align:center; padding: 40px; color:#8e8e93;">Verifying Access...</div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: CATEGORIES REGISTER                                -->
+    <!-- ========================================================= -->
+    <div id="view-categories" class="view-scroll-body" style="display:none;">
+      <div class="kpi-bar three-col">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-cat-total">0</div>
+          <div class="kpi-label">Total Categories</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val green" id="kpi-cat-active">0</div>
+          <div class="kpi-label">Active (Yes)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val red" id="kpi-cat-disabled">0</div>
+          <div class="kpi-label">Disabled (No)</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="cat-search" class="search-input" placeholder="🔍 Search Category Name..." oninput="renderCategoryList()" />
+        <div class="filter-pills" id="cat-filter-pills">
+          <button class="pill active" onclick="setCatFilter('ALL', this)">All Categories</button>
+          <button class="pill" onclick="setCatFilter('yes', this)">✅ Active</button>
+          <button class="pill" onclick="setCatFilter('no', this)">⛔ Disabled</button>
+        </div>
+      </div>
+
+      <div class="list-container" id="cat-list-container"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2B: PRODUCT TAGS & DATE SCHEDULER                     -->
+    <!-- ========================================================= -->
+    <div id="view-tags" class="view-scroll-body" style="display:none;">
+      <div class="kpi-bar">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-tag-total">0</div>
+          <div class="kpi-label">Total Tags</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val green" id="kpi-tag-active">0</div>
+          <div class="kpi-label">Active Now</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val blue" id="kpi-tag-sched">0</div>
+          <div class="kpi-label">Scheduled</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val amber" id="kpi-tag-expired">0</div>
+          <div class="kpi-label">Expired / Off</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="tag-search" class="search-input" placeholder="🔍 Search Tag Name..." oninput="renderTagList()" />
+        <div class="filter-pills" id="tag-filter-pills">
+          <button class="pill active" onclick="setTagFilter('ALL', this)">All Tags</button>
+          <button class="pill" onclick="setTagFilter('active', this)">✅ Active Now</button>
+          <button class="pill" onclick="setTagFilter('scheduled', this)">🗓️ Scheduled</button>
+          <button class="pill" onclick="setTagFilter('expired', this)">⌛ Expired</button>
+          <button class="pill" onclick="setTagFilter('disabled', this)">⛔ Disabled</button>
+        </div>
+      </div>
+
+      <div class="list-container" id="tag-list-container"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: USERS & 4-TIER ROLES                               -->
+    <!-- ========================================================= -->
+    <div id="view-users" class="view-scroll-body" style="display:none;">
+      <div class="kpi-bar">
+        <div class="kpi-card">
+          <div class="kpi-val red" id="kpi-role-admin">0</div>
+          <div class="kpi-label">Admin</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val amber" id="kpi-role-manager">0</div>
+          <div class="kpi-label">Manager</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val blue" id="kpi-role-supervisor">0</div>
+          <div class="kpi-label">Supervisor</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-role-user">0</div>
+          <div class="kpi-label">User</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="user-search" class="search-input" placeholder="🔍 Search User Name or Telegram ID..." oninput="renderUserList()" />
+        <div class="filter-pills" id="user-filter-pills">
+          <button class="pill active" onclick="setUserFilter('ALL', this)">All Users</button>
+          <button class="pill" onclick="setUserFilter('Active', this)">✅ Active</button>
+          <button class="pill" onclick="setUserFilter('Disabled', this)">⛔ Disabled</button>
+          <button class="pill" onclick="setUserFilter('Admin', this)">🔴 Admin</button>
+          <button class="pill" onclick="setUserFilter('Manager', this)">🟠 Manager</button>
+          <button class="pill" onclick="setUserFilter('Supervisor', this)">🔵 Supervisor</button>
+          <button class="pill" onclick="setUserFilter('User', this)">⚪ User</button>
+        </div>
+      </div>
+
+      <div class="list-container" id="user-list-container"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: ROLE PERMISSIONS MATRIX                            -->
+    <!-- ========================================================= -->
+    <div id="view-permissions" class="view-scroll-body" style="display:none;">
+      <div class="demand-meta-strip" style="padding-top:10px;">
+        <span>Tap any box to grant or revoke role access</span>
+        <span>Admin is always ✓</span>
+      </div>
+      <div class="perm-card">
+        <table class="perm-table">
+          <thead>
+            <tr>
+              <th>Feature / Action</th>
+              <th>🔴 Admin</th>
+              <th>🟠 Mgr</th>
+              <th>🔵 Sup</th>
+              <th>⚪ User</th>
+            </tr>
+          </thead>
+          <tbody id="perm-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: ADD / EDIT MENU ITEM (WITH PHOTO COMPRESSOR)     -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay" id="item-modal">
+    <div class="modal-box">
+      <div class="modal-header" id="item-modal-title">Add New Menu Item</div>
+      <input type="hidden" id="edit-item-row" value="0" />
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Item Code *</label>
+          <input type="text" id="field-code" class="form-control" placeholder="e.g. BY-208" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sort Order</label>
+          <input type="number" id="field-sort" class="form-control" placeholder="1001" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description (Khmer / English) *</label>
+        <input type="text" id="field-desc" class="form-control" placeholder="e.g. បាក់យ៉ុងជ្រុង" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Item Photo (Auto-compressed to ~20KB)</label>
+        <input type="hidden" id="field-image-url" value="" />
+        <input type="file" id="field-image-file" accept="image/*" style="display:none;" onchange="handleItemPhotoSelect(event)" />
+        <div class="photo-upload-box">
+          <img id="item-photo-preview" class="photo-preview-img" src="" style="display:none;" alt="Preview" />
+          <div id="item-photo-empty" class="admin-thumb-placeholder" style="width:64px; height:64px; font-size:24px;">🥐</div>
+          <div class="photo-upload-actions">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-photo-pick" onclick="document.getElementById('field-image-file').click()">📷 Choose / Take Photo</button>
+              <button type="button" id="btn-remove-photo" class="btn-photo-remove" style="display:none;" onclick="clearItemPhoto()">Remove</button>
+            </div>
+            <div id="item-photo-status" class="form-hint" style="margin:0;">Optional · Square crop 320×320px</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select id="field-category" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="field-status" class="form-control">
+            <option value="Yes">Yes (In Stock)</option>
+            <option value="Out">Out (Out of Stock)</option>
+            <option value="No">No (Disabled)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Product Tags (Tap to toggle)</label>
+        <div class="tag-selector-grid" id="modal-tag-presets"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Custom Tags (Optional, comma-separated)</label>
+        <input type="text" id="field-custom-tags" class="form-control" placeholder="e.g. Wholesale, Morning Only" />
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeItemModal()">Cancel</button>
+        <button class="btn-save" id="btn-save-item" onclick="submitItemForm()">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: ADD / EDIT CATEGORY                              -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay" id="cat-modal">
+    <div class="modal-box">
+      <div class="modal-header" id="cat-modal-title">Register New Category</div>
+      <input type="hidden" id="edit-cat-row" value="0" />
+
+      <div class="form-group">
+        <label class="form-label">Category Name (Khmer / English) *</label>
+        <input type="text" id="field-cat-name" class="form-control" placeholder="e.g. ប្រភេទ A" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Display Order</label>
+          <input type="number" id="field-cat-sort" class="form-control" placeholder="1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="field-cat-status" class="form-control">
+            <option value="Yes">Yes (Active)</option>
+            <option value="No">No (Disabled)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-delete" id="btn-delete-cat" style="display:none;" onclick="confirmDeleteCategory()">Delete</button>
+        <button class="btn-cancel" onclick="closeCatModal()">Cancel</button>
+        <button class="btn-save" id="btn-save-cat" onclick="submitCatForm()">Save Category</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2B: ADD / EDIT PRODUCT TAG WITH DATE & SORT ORDER   -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay" id="tag-modal">
+    <div class="modal-box">
+      <div class="modal-header" id="tag-modal-title">Add Product Tag</div>
+      <input type="hidden" id="edit-tag-row" value="0" />
+
+      <div class="tag-preview-box">
+        <span class="tag-preview-label">Live Preview:</span>
+        <span id="tag-modal-preview"></span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tag Name *</label>
+          <input type="text" id="field-tag-name" class="form-control" placeholder="e.g. Promotion" oninput="updateTagModalPreview()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sort Order</label>
+          <input type="number" id="field-tag-sort" class="form-control" placeholder="1" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Emoji Icon</label>
+          <input type="text" id="field-tag-icon" class="form-control" placeholder="✨" maxlength="4" oninput="updateTagModalPreview()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Badge Color</label>
+          <select id="field-tag-color" class="form-control" onchange="updateTagModalPreview()">
+            <option value="green">🟢 Green (New / Fresh)</option>
+            <option value="red">🔴 Red (Promotion / Spicy)</option>
+            <option value="amber">🟡 Gold / Amber (Best Seller)</option>
+            <option value="purple">🟣 Purple (Chef's Pick)</option>
+            <option value="blue">🔵 Blue (Seasonal / Info)</option>
+            <option value="orange">🟠 Orange (Alert / Nuts)</option>
+            <option value="default">⚪ Neutral Gray</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Animation Style</label>
+        <select id="field-tag-anim" class="form-control" onchange="updateTagModalPreview()">
+          <option value="shimmer">✨ Shimmer Sweep (Glossy Light)</option>
+          <option value="pulse">📣 Promo Pulse (Glow + Bounce)</option>
+          <option value="glow">🌟 Soft Glow</option>
+          <option value="bounce">🎈 Icon Bounce</option>
+          <option value="twinkle">💫 Star Twinkle</option>
+          <option value="heartbeat">💓 Heartbeat</option>
+          <option value="none">⏸️ None (Static)</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Start Date (Optional)</label>
+          <input type="date" id="field-tag-start" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Date (Optional)</label>
+          <input type="date" id="field-tag-end" class="form-control" />
+        </div>
+      </div>
+      <div class="form-hint" style="margin-top:-6px; margin-bottom:12px;">
+        Lower Sort Order (e.g. 1) appears first on product cards and filter chips. Leave dates empty to keep active permanently.
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select id="field-tag-status" class="form-control">
+          <option value="Yes">Yes (Enabled)</option>
+          <option value="No">No (Disabled)</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-delete" id="btn-delete-tag" style="display:none;" onclick="confirmDeleteTag()">Delete</button>
+        <button class="btn-cancel" onclick="closeTagModal()">Cancel</button>
+        <button class="btn-save" id="btn-save-tag" onclick="submitTagForm()">Save Tag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: ADD / EDIT USER & ROLE                           -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay" id="user-modal">
+    <div class="modal-box">
+      <div class="modal-header" id="user-modal-title">Add Authorized User</div>
+      <input type="hidden" id="edit-user-row" value="0" />
+
+      <div class="form-group">
+        <label class="form-label">Telegram Chat ID *</label>
+        <input type="text" id="field-user-id" class="form-control" placeholder="e.g. 123456789 or -100..." />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Name / Branch Reference *</label>
+        <input type="text" id="field-user-name" class="form-control" placeholder="e.g. Sokha / BKK Branch" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Role Tier *</label>
+        <select id="field-user-role" class="form-control">
+          <option value="User">4. User (Storefront Ordering Only)</option>
+          <option value="Supervisor">3. Supervisor (Menu & Stock Admin)</option>
+          <option value="Manager">2. Manager (Menu Admin + View Users)</option>
+          <option value="Admin">1. Admin (Full Access + Manage Roles)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Account Access Status *</label>
+        <select id="field-user-status" class="form-control">
+          <option value="Active">✅ Active (Allowed to access bot)</option>
+          <option value="Disabled">⛔ Disabled (Temporarily blocked)</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-delete" id="btn-delete-user" style="display:none;" onclick="confirmDeleteUser()">Delete</button>
+        <button class="btn-cancel" onclick="closeUserModal()">Cancel</button>
+        <button class="btn-save" id="btn-save-user" onclick="submitUserForm()">Save User</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+    // =========================================================================
+    const GAS_API_URL = "YOUR_APPS_SCRIPT_EXEC_URL_HERE";
+
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    const urlParams = new URLSearchParams(window.location.search);
+    let callerChatId = (urlParams.get('chatId') || '').trim();
+
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+          callerChatId = String(tg.initDataUnsafe.user.id);
+        }
+      } catch (e) {}
+    }
+
+    // Drop-in replacement for google.script.run via GitHub Pages fetch()
+    async function callAdminApi(method, ...args) {
+      const response = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'admin_action',
+          method: method,
+          callerId: callerChatId,
+          args: args
+        })
+      });
+      const json = await response.json();
+      if (!json.ok) {
+        throw new Error(json.error || 'Server request failed');
+      }
+      return json.result;
+    }
+
+    const ADMIN_CACHE_KEY = 'bayon_admin_dash_v5_' + (callerChatId || 'default');
+
+    function readAdminCache() {
+      try {
+        const raw = localStorage.getItem(ADMIN_CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function writeAdminCache() {
+      try {
+        if (!callerRole) return;
+        localStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify({
+          ts: Date.now(),
+          callerRole: callerRole,
+          todayStr: serverTodayStr,
+          menuItems: allMenuItems,
+          categories: allCategories,
+          tags: allTags,
+          users: allUsers,
+          permissions: allPermissions
+        }));
+      } catch (e) {}
+    }
+
+    function clearAdminCache() {
+      try { localStorage.removeItem(ADMIN_CACHE_KEY); } catch (e) {}
+    }
+
+    function setSyncBadge(visible) {
+      const el = document.getElementById('sync-indicator');
+      if (el) el.style.display = visible ? 'inline-block' : 'none';
+    }
+
+    let callerRole = '';
+    let serverTodayStr = '';
+    let activeTab = 'demand';
+    let allMenuItems = [];
+    let allCategories = [];
+    let allTags = [];
+    let allUsers = [];
+    let allPermissions = [];
+
+    let menuStatusFilter = 'ALL';
+    let catStatusFilter = 'ALL';
+    let tagStatusFilter = 'ALL';
+    let userRoleFilter = 'ALL';
+
+    let demandPeriod = 'today';
+    let demandCustomStart = '';
+    let demandCustomEnd = '';
+    let demandData = null;
+
+    let selectedModalPresetTags = new Set();
+    let pendingCompressedImage = null;
+
+    // ---------------------------------------------------------
+    // PHOTO COMPRESSOR & PREVIEW HELPERS
+    // ---------------------------------------------------------
+    function setItemPhotoPreview(url) {
+      const img = document.getElementById('item-photo-preview');
+      const empty = document.getElementById('item-photo-empty');
+      const remBtn = document.getElementById('btn-remove-photo');
+      if (url) {
+        img.src = url;
+        img.style.display = 'block';
+        empty.style.display = 'none';
+        remBtn.style.display = 'inline-block';
+      } else {
+        img.src = '';
+        img.style.display = 'none';
+        empty.style.display = 'flex';
+        remBtn.style.display = 'none';
+      }
+    }
+
+    function clearItemPhoto() {
+      pendingCompressedImage = null;
+      document.getElementById('field-image-url').value = '';
+      document.getElementById('field-image-file').value = '';
+      document.getElementById('item-photo-status').innerText = 'Photo removed (save to apply)';
+      setItemPhotoPreview('');
+    }
+
+    function handleItemPhotoSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById('item-photo-status');
+      statusEl.innerText = 'Compressing image...';
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const TARGET_SIZE = 320;
+          const canvas = document.createElement('canvas');
+          canvas.width = TARGET_SIZE;
+          canvas.height = TARGET_SIZE;
+          const ctx = canvas.getContext('2d');
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, TARGET_SIZE, TARGET_SIZE);
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, TARGET_SIZE, TARGET_SIZE);
+
+          const mimeType = 'image/jpeg';
+          const dataUrl = canvas.toDataURL(mimeType, 0.78);
+          const base64 = dataUrl.split(',')[1];
+          const kbSize = Math.round((base64.length * 3) / 4 / 1024);
+
+          pendingCompressedImage = { base64: base64, mimeType: mimeType };
+          setItemPhotoPreview(dataUrl);
+          statusEl.innerText = '✅ Compressed to ' + kbSize + ' KB (320×320)';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function parseTagList(raw) {
+      return String(raw || '').split(',').map(t => t.trim()).filter(Boolean);
+    }
+
+    function getTagSortOrder(tagName) {
+      const found = allTags.find(t => t.name.toLowerCase() === String(tagName || '').toLowerCase());
+      return (found && found.sortOrder !== undefined) ? Number(found.sortOrder) : 9999;
+    }
+
+    function sortTagsByOrder(tagNames) {
+      return [...tagNames].sort((a, b) => {
+        const oa = getTagSortOrder(a);
+        const ob = getTagSortOrder(b);
+        if (oa !== ob) return oa - ob;
+        return a.localeCompare(b);
+      });
+    }
+
+    function getTagColorClass(color) {
+      const allowed = ['amber', 'green', 'purple', 'red', 'blue', 'orange'];
+      return allowed.includes(color) ? ('tag-' + color) : 'tag-default';
+    }
+
+    function getTagAnimClass(anim) {
+      const allowed = ['shimmer', 'pulse', 'glow', 'bounce', 'twinkle', 'heartbeat'];
+      const clean = String(anim || 'shimmer').trim().toLowerCase();
+      return allowed.includes(clean) ? ('anim-' + clean) : '';
+    }
+
+    function renderAdminTagBadgesHtml(rawTags) {
+      const tags = sortTagsByOrder(parseTagList(rawTags));
+      if (!tags.length) return '';
+      const pills = tags.map(tag => {
+        const found = allTags.find(t => t.name.toLowerCase() === tag.toLowerCase());
+        const icon = found ? found.icon : '🏷️';
+        const cls = found ? getTagColorClass(found.color) : 'tag-default';
+        const animCls = found ? getTagAnimClass(found.animation) : 'anim-shimmer';
+        const expiredSuffix = (found && found.scheduleState === 'expired') ? ' (Expired)' :
+                              (found && found.scheduleState === 'scheduled') ? ' (Scheduled)' : '';
+        return '<span class="tag-pill ' + cls + ' ' + animCls + '"><span class="tag-icon">' + icon + '</span> ' + escapeHtml(tag) + expiredSuffix + '</span>';
+      }).join('');
+      return '<div class="admin-tag-list">' + pills + '</div>';
+    }
+
+    function renderModalTagPresets() {
+      const container = document.getElementById('modal-tag-presets');
+      if (!container) return;
+
+      const visibleTags = [...allTags]
+        .filter(t => {
+          const isEnabled = normalizeStatus(t.status) === 'yes';
+          const isAlreadySelected = selectedModalPresetTags.has(t.name);
+          return isEnabled || isAlreadySelected;
+        })
+        .sort((a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999) || a.name.localeCompare(b.name));
+
+      if (!visibleTags.length) {
+        container.innerHTML = '<span style="font-size:12px; color:#8e8e93;">No enabled tags available. Enable or add tags under Product Tags.</span>';
+        return;
+      }
+
+      container.innerHTML = visibleTags.map(t => {
+        const isSelected = selectedModalPresetTags.has(t.name);
+        const safeName = t.name.replace(/'/g, "\\'");
+        const isDisabled = normalizeStatus(t.status) === 'no';
+        const dateNote = (t.startDate || t.endDate) ? (' (' + (t.startDate || '…') + '→' + (t.endDate || '…') + ')') : '';
+        const offNote = isDisabled ? ' [Disabled]' : '';
+        return '<button type="button" class="tag-toggle-chip ' + (isSelected ? 'selected' : '') + '" onclick="toggleModalPresetTag(\'' + safeName + '\')">' + t.icon + ' ' + escapeHtml(t.name) + dateNote + offNote + '</button>';
+      }).join('');
+    }
+
+    function toggleModalPresetTag(tagName) {
+      if (selectedModalPresetTags.has(tagName)) {
+        selectedModalPresetTags.delete(tagName);
+      } else {
+        selectedModalPresetTags.add(tagName);
+      }
+      renderModalTagPresets();
+    }
+
+    const TAB_TITLES = {
+      demand: '📊 Live Demand',
+      menu: '🥐 Menu & Stock',
+      categories: '🏷️ Categories',
+      tags: '🔖 Product Tags',
+      users: '👥 Users & Roles',
+      permissions: '🛡️ Role Permissions'
+    };
+
+    window.onload = function() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const todayIso = yyyy + '-' + mm + '-' + dd;
+      serverTodayStr = todayIso;
+      document.getElementById('demand-start-date').value = todayIso;
+      document.getElementById('demand-end-date').value = todayIso;
+
+      const cached = readAdminCache();
+      if (cached && cached.callerRole) {
+        applyDashboardPayload(cached, true);
+      }
+
+      loadDashboard(Boolean(cached));
+      loadDemandDashboard();
+    };
+
+    function openSidebar() {
+      document.getElementById('admin-sidebar').classList.add('open');
+      document.getElementById('sidebar-backdrop').classList.add('open');
+    }
+
+    function closeSidebar() {
+      document.getElementById('admin-sidebar').classList.remove('open');
+      document.getElementById('sidebar-backdrop').classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+
+    function canRoleDo(permKey) {
+      if (callerRole === 'Admin') return true;
+      const row = allPermissions.find(p => p.key === permKey);
+      return row ? Boolean(row[callerRole]) : false;
+    }
+
+    function handleHeaderRefresh() {
+      if (activeTab === 'demand') {
+        loadDemandDashboard();
+        showToast('🔄 Refreshed live demand');
+      } else {
+        loadDashboard(true);
+        showToast('🔄 Syncing latest sheet data...');
+      }
+    }
+
+    function applyDashboardPayload(data, isFromCache) {
+      callerRole = data.callerRole;
+      if (data.todayStr) serverTodayStr = data.todayStr;
+      allMenuItems = data.menuItems || [];
+      allCategories = data.categories || [];
+      allTags = (data.tags || []).sort((a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999) || a.name.localeCompare(b.name));
+      allUsers = data.users || [];
+      allPermissions = data.permissions || [];
+
+      document.getElementById('caller-role-badge').innerText = callerRole;
+
+      const demandNavBtn = document.getElementById('nav-btn-demand');
+      const menuNavBtn = document.getElementById('nav-btn-menu');
+      const catNavBtn = document.getElementById('nav-btn-categories');
+      const tagNavBtn = document.getElementById('nav-btn-tags');
+      const usersNavBtn = document.getElementById('nav-btn-users');
+      const permNavBtn = document.getElementById('nav-btn-permissions');
+
+      demandNavBtn.style.display = canRoleDo('view_demand') ? 'flex' : 'none';
+      menuNavBtn.style.display = canRoleDo('manage_menu') ? 'flex' : 'none';
+      catNavBtn.style.display = canRoleDo('manage_categories') ? 'flex' : 'none';
+      tagNavBtn.style.display = canRoleDo('manage_tags') ? 'flex' : 'none';
+      usersNavBtn.style.display = canRoleDo('view_users') ? 'flex' : 'none';
+      permNavBtn.style.display = (callerRole === 'Admin') ? 'flex' : 'none';
+
+      const allowedTabOrder = [
+        { tab: 'demand', allowed: canRoleDo('view_demand') },
+        { tab: 'menu', allowed: canRoleDo('manage_menu') },
+        { tab: 'categories', allowed: canRoleDo('manage_categories') },
+        { tab: 'tags', allowed: canRoleDo('manage_tags') },
+        { tab: 'users', allowed: canRoleDo('view_users') },
+        { tab: 'permissions', allowed: callerRole === 'Admin' }
+      ];
+      const currentAllowed = allowedTabOrder.find(x => x.tab === activeTab && x.allowed);
+      if (!currentAllowed) {
+        const firstAllowed = allowedTabOrder.find(x => x.allowed);
+        if (firstAllowed) switchTab(firstAllowed.tab);
+      }
+
+      updateHeaderButton();
+      updateMenuKpis();
+      renderMenuList();
+      updateCategoryKpis();
+      renderCategoryList();
+      updateTagKpis();
+      renderTagList();
+
+      if (canRoleDo('view_users')) {
+        updateUserKpis();
+        renderUserList();
+      }
+      if (callerRole === 'Admin') {
+        renderPermissionsMatrix();
+      }
+
+      if (!isFromCache) {
+        writeAdminCache();
+      }
+    }
+
+    async function loadDashboard(isSilent) {
+      if (isSilent) {
+        setSyncBadge(true);
+      } else {
+        document.getElementById('menu-list-container').innerHTML =
+          '<div style="text-align:center; padding: 40px; color:#8e8e93;">Loading Data...</div>';
+      }
+
+      try {
+        const data = await callAdminApi('getAdminDashboardData');
+        setSyncBadge(false);
+        applyDashboardPayload(data, false);
+      } catch (err) {
+        setSyncBadge(false);
+        clearAdminCache();
+        document.getElementById('caller-role-badge').innerText = 'Denied';
+        document.getElementById('header-add-btn').style.display = 'none';
+        const errHtml = '<div style="text-align:center; padding: 40px 16px; color:#dc2626; font-weight:600;">⛔ ' + escapeHtml(err.message) + '</div>';
+        document.getElementById('menu-list-container').innerHTML = errHtml;
+        document.getElementById('demand-ordered-list').innerHTML = errHtml;
+        document.getElementById('demand-zero-list').innerHTML = '';
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      closeSidebar();
+
+      document.getElementById('nav-btn-demand').classList.toggle('active', tab === 'demand');
+      document.getElementById('nav-btn-menu').classList.toggle('active', tab === 'menu');
+      document.getElementById('nav-btn-categories').classList.toggle('active', tab === 'categories');
+      document.getElementById('nav-btn-tags').classList.toggle('active', tab === 'tags');
+      document.getElementById('nav-btn-users').classList.toggle('active', tab === 'users');
+      document.getElementById('nav-btn-permissions').classList.toggle('active', tab === 'permissions');
+
+      document.getElementById('topbar-view-title').innerText = TAB_TITLES[tab] || 'Bayon Admin';
+
+      document.getElementById('view-demand').style.display = (tab === 'demand') ? 'flex' : 'none';
+      document.getElementById('view-menu').style.display = (tab === 'menu') ? 'flex' : 'none';
+      document.getElementById('view-categories').style.display = (tab === 'categories') ? 'flex' : 'none';
+      document.getElementById('view-tags').style.display = (tab === 'tags') ? 'flex' : 'none';
+      document.getElementById('view-users').style.display = (tab === 'users') ? 'flex' : 'none';
+      document.getElementById('view-permissions').style.display = (tab === 'permissions') ? 'flex' : 'none';
+      updateHeaderButton();
+
+      if (tab === 'demand' && !demandData) {
+        loadDemandDashboard();
+      }
+    }
+
+    function updateHeaderButton() {
+      const btn = document.getElementById('header-add-btn');
+      if (activeTab === 'demand' || activeTab === 'permissions') {
+        btn.style.display = 'none';
+      } else if (activeTab === 'menu' && canRoleDo('manage_menu')) {
+        btn.style.display = 'inline-block';
+        btn.innerText = '+ Item';
+      } else if (activeTab === 'categories' && canRoleDo('manage_categories')) {
+        btn.style.display = 'inline-block';
+        btn.innerText = '+ Category';
+      } else if (activeTab === 'tags' && canRoleDo('manage_tags')) {
+        btn.style.display = 'inline-block';
+        btn.innerText = '+ Tag';
+      } else if (activeTab === 'users' && canRoleDo('manage_users')) {
+        btn.style.display = 'inline-block';
+        btn.innerText = '+ User';
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    function handleHeaderAdd() {
+      if (activeTab === 'menu' && canRoleDo('manage_menu')) openItemModal();
+      else if (activeTab === 'categories' && canRoleDo('manage_categories')) openCatModal();
+      else if (activeTab === 'tags' && canRoleDo('manage_tags')) openTagModal();
+      else if (activeTab === 'users' && canRoleDo('manage_users')) openUserModal();
+    }
+
+    // ---------------------------------------------------------
+    // TAB 0: LIVE DEMAND
+    // ---------------------------------------------------------
+    function setDemandPeriod(period, btnEl) {
+      demandPeriod = period;
+      document.querySelectorAll('#demand-period-pills .pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      const customBar = document.getElementById('demand-custom-bar');
+      if (period === 'custom') {
+        customBar.classList.add('open');
+        const sVal = document.getElementById('demand-start-date').value;
+        const eVal = document.getElementById('demand-end-date').value;
+        if (sVal && eVal) applyCustomDemandDate();
+      } else {
+        customBar.classList.remove('open');
+        demandCustomStart = '';
+        demandCustomEnd = '';
+        loadDemandDashboard();
+      }
+    }
+
+    function applyCustomDemandDate() {
+      const sVal = document.getElementById('demand-start-date').value;
+      const eVal = document.getElementById('demand-end-date').value;
+
+      if (!sVal || !eVal) { showToast('⚠️ Please select both From and To dates'); return; }
+      if (sVal > eVal) { showToast('⚠️ "From" date cannot be after "To" date'); return; }
+
+      demandPeriod = 'custom';
+      demandCustomStart = sVal;
+      demandCustomEnd = eVal;
+      loadDemandDashboard();
+    }
+
+    async function loadDemandDashboard() {
+      document.getElementById('demand-ordered-list').innerHTML =
+        '<div style="text-align:center; padding: 30px; color:#8e8e93;">Loading live demand...</div>';
+      document.getElementById('demand-zero-list').innerHTML =
+        '<div style="text-align:center; padding: 30px; color:#8e8e93;">Checking unsold items...</div>';
+
+      try {
+        const res = await callAdminApi('getItemDemandDashboard', demandPeriod, demandCustomStart, demandCustomEnd);
+        demandData = res;
+        document.getElementById('kpi-dem-orders').innerText = res.totalOrders;
+        document.getElementById('kpi-dem-units').innerText = res.totalUnits;
+        document.getElementById('kpi-dem-active').innerText = res.orderedItems.length;
+        document.getElementById('kpi-dem-zero').innerText = res.zeroOrderItems.length;
+        document.getElementById('demand-period-label').innerText = '📅 ' + res.periodLabel;
+        document.getElementById('demand-updated-at').innerText = 'Updated ' + res.updatedAt;
+        renderDemandSplit();
+      } catch (err) {
+        const errHtml = '<div style="text-align:center; padding: 24px; color:#dc2626; font-weight:600;">⚠️ ' + escapeHtml(err.message) + '</div>';
+        document.getElementById('demand-ordered-list').innerHTML = errHtml;
+        document.getElementById('demand-zero-list').innerHTML = '';
+      }
+    }
+
+    function renderDemandSplit() {
+      if (!demandData) return;
+      const query = document.getElementById('demand-search').value.trim().toLowerCase();
+
+      const matchFn = item => {
+        if (!query) return true;
+        return item.desc.toLowerCase().includes(query) ||
+               item.code.toLowerCase().includes(query) ||
+               item.category.toLowerCase().includes(query);
+      };
+
+      const filteredOrdered = demandData.orderedItems.filter(matchFn);
+      const filteredZero = demandData.zeroOrderItems.filter(matchFn);
+
+      document.getElementById('badge-ordered-count').innerText = filteredOrdered.length + ' SKUs';
+      document.getElementById('badge-zero-count').innerText = filteredZero.length + ' SKUs';
+
+      const orderedEl = document.getElementById('demand-ordered-list');
+      if (filteredOrdered.length === 0) {
+        orderedEl.innerHTML = '<div style="text-align:center; padding: 32px 12px; color:#8e8e93;">No confirmed orders match this filter.</div>';
+      } else {
+        const maxQty = Math.max(...filteredOrdered.map(i => i.qty), 1);
+        orderedEl.innerHTML = filteredOrdered.map((item, idx) => {
+          const rank = idx + 1;
+          const isMedal = rank <= 3;
+          const rankBadge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : ('#' + String(rank).padStart(2, '0'));
+          const barPct = Math.max(4, Math.round((item.qty / maxQty) * 100));
+          const avgPart = demandData.daySpan > 1 ? (' · ' + item.dailyAvg + '/day') : '';
+
+          return '<div class="demand-row ' + (isMedal ? 'top-rank' : '') + '">' +
+            '<div class="demand-row-top">' +
+              '<div class="demand-rank-name">' +
+                '<span class="rank-tag ' + (isMedal ? 'medal' : '') + '">' + rankBadge + '</span>' +
+                '<div style="min-width:0;">' +
+                  '<div class="demand-item-title">' + escapeHtml(item.desc) + '</div>' +
+                  '<div class="card-meta" style="margin-top:3px;">' +
+                    '<span class="badge">' + escapeHtml(item.code) + '</span>' +
+                    '<span class="badge">' + escapeHtml(item.category) + '</span>' +
+                    '<span>' + item.orderCount + ' order(s)</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="demand-qty-box">' +
+                '<div class="demand-qty-main">' + item.qty + 'x</div>' +
+                '<div class="demand-qty-sub">' + item.sharePct + '%' + avgPart + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="demand-bar-track">' +
+              '<div class="demand-bar-fill" style="width:' + barPct + '%;"></div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      const zeroEl = document.getElementById('demand-zero-list');
+      if (filteredZero.length === 0) {
+        zeroEl.innerHTML = '<div style="text-align:center; padding: 32px 12px; color:#16a34a; font-weight:600;">🎉 Every active SKU has been ordered!</div>';
+      } else {
+        zeroEl.innerHTML = filteredZero.map(item => {
+          const st = normalizeStatus(item.status);
+          return '<div class="zero-row ' + (st === 'out' ? 'is-out' : '') + '">' +
+            '<div style="min-width:0; flex:1;">' +
+              '<div class="demand-item-title">' + escapeHtml(item.desc) + '</div>' +
+              '<div class="card-meta" style="margin-top:3px;">' +
+                '<span class="badge">' + escapeHtml(item.code) + '</span>' +
+                '<span class="badge">' + escapeHtml(item.category) + '</span>' +
+                (st === 'out' ? '<span class="badge" style="background:#fef3c7; color:#b45309;">⚠️ Out of Stock</span>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // TAB 1: MENU & STOCK
+    // ---------------------------------------------------------
+    function normalizeStatus(raw) {
+      const s = String(raw || 'Yes').trim().toLowerCase();
+      if (s === 'out') return 'out';
+      if (s === 'no') return 'no';
+      return 'yes';
+    }
+
+    function updateMenuKpis() {
+      const total = allMenuItems.length;
+      const active = allMenuItems.filter(i => normalizeStatus(i.status) === 'yes').length;
+      const out = allMenuItems.filter(i => normalizeStatus(i.status) === 'out').length;
+      const disabled = allMenuItems.filter(i => normalizeStatus(i.status) === 'no').length;
+
+      document.getElementById('kpi-total').innerText = total;
+      document.getElementById('kpi-active').innerText = active;
+      document.getElementById('kpi-out').innerText = out;
+      document.getElementById('kpi-disabled').innerText = disabled;
+    }
+
+    function populateCategoryDropdown(selectedCat) {
+      const selectEl = document.getElementById('field-category');
+      const catNames = allCategories.map(c => c.name);
+      if (selectedCat && !catNames.includes(selectedCat)) catNames.unshift(selectedCat);
+      if (catNames.length === 0) {
+        selectEl.innerHTML = '<option value="">-- Register a Category First --</option>';
+        return;
+      }
+      selectEl.innerHTML = catNames.map(c =>
+        '<option value="' + escapeHtml(c) + '"' + (c === selectedCat ? ' selected' : '') + '>' + escapeHtml(c) + '</option>'
+      ).join('');
+    }
+
+    function setMenuFilter(filter, btnEl) {
+      menuStatusFilter = filter;
+      document.querySelectorAll('#menu-filter-pills .pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderMenuList();
+    }
+
+    function renderMenuList() {
+      const query = document.getElementById('menu-search').value.trim().toLowerCase();
+      const container = document.getElementById('menu-list-container');
+
+      const filtered = allMenuItems.filter(item => {
+        const st = normalizeStatus(item.status);
+        if (menuStatusFilter !== 'ALL' && st !== menuStatusFilter) return false;
+        if (query) {
+          return item.code.toLowerCase().includes(query) ||
+                 item.desc.toLowerCase().includes(query) ||
+                 item.category.toLowerCase().includes(query) ||
+                 String(item.tags || '').toLowerCase().includes(query);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding: 40px; color:#8e8e93;">No matching items</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const st = normalizeStatus(item.status);
+        const cardClass = st === 'out' ? 'status-out' : (st === 'no' ? 'status-no' : '');
+        const thumbHtml = item.imageUrl
+          ? '<img class="admin-thumb" loading="lazy" src="' + escapeHtml(item.imageUrl) + '" onerror="this.style.display=\'none\'">'
+          : '<div class="admin-thumb-placeholder">🥐</div>';
+
+        return '<div class="item-card ' + cardClass + '">' +
+          '<div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">' +
+            thumbHtml +
+            '<div class="card-left">' +
+              '<div class="card-desc">' + escapeHtml(item.desc) + '</div>' +
+              '<div class="card-meta">' +
+                '<span class="badge">' + escapeHtml(item.code) + '</span>' +
+                '<span class="badge">' + escapeHtml(item.category) + '</span>' +
+                '<span>#' + item.sortOrder + '</span>' +
+              '</div>' +
+              renderAdminTagBadgesHtml(item.tags) +
+            '</div>' +
+          '</div>' +
+          '<div class="card-right">' +
+            '<button class="btn-edit" onclick="openItemModal(' + item.rowNumber + ')">Edit</button>' +
+            '<select id="status-sel-' + item.rowNumber + '" class="pill-select ' + st + '" onchange="changeStockStatus(' + item.rowNumber + ', this.value)">' +
+              '<option value="Yes"' + (st === 'yes' ? ' selected' : '') + '>✅ In Stock</option>' +
+              '<option value="Out"' + (st === 'out' ? ' selected' : '') + '>⚠️ Out</option>' +
+              '<option value="No"' + (st === 'no' ? ' selected' : '') + '>⛔ Disabled</option>' +
+            '</select>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function changeStockStatus(rowNumber, newStatus) {
+      const sel = document.getElementById('status-sel-' + rowNumber);
+      if (sel) sel.disabled = true;
+
+      try {
+        const res = await callAdminApi('toggleMenuItemStatus', rowNumber, newStatus);
+        const item = allMenuItems.find(i => i.rowNumber === rowNumber);
+        if (item) item.status = res.status;
+        writeAdminCache();
+        updateMenuKpis();
+        renderMenuList();
+        const toastMap = {
+          'Yes': '✅ Marked In Stock (Yes)',
+          'Out': '⚠️ Marked Out of Stock (Out)',
+          'No': '⛔ Disabled from Menu (No)'
+        };
+        showToast(toastMap[res.status] || 'Updated');
+      } catch (err) {
+        if (sel) sel.disabled = false;
+        renderMenuList();
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    function openItemModal(rowNumber) {
+      if (allCategories.length === 0) {
+        showToast('⚠️ Please register a category first');
+        switchTab('categories');
+        return;
+      }
+
+      const modal = document.getElementById('item-modal');
+      selectedModalPresetTags.clear();
+      pendingCompressedImage = null;
+      document.getElementById('field-image-file').value = '';
+
+      if (rowNumber) {
+        const item = allMenuItems.find(i => i.rowNumber === rowNumber);
+        if (!item) return;
+        const st = normalizeStatus(item.status);
+        document.getElementById('item-modal-title').innerText = 'Edit Item (' + item.code + ')';
+        document.getElementById('edit-item-row').value = item.rowNumber;
+        document.getElementById('field-code').value = item.code;
+        document.getElementById('field-desc').value = item.desc;
+        document.getElementById('field-image-url').value = item.imageUrl || '';
+        setItemPhotoPreview(item.imageUrl || '');
+        document.getElementById('item-photo-status').innerText = item.imageUrl ? 'Current photo saved' : 'Optional · Square crop 320×320px';
+        populateCategoryDropdown(item.category);
+        document.getElementById('field-status').value = st === 'out' ? 'Out' : (st === 'no' ? 'No' : 'Yes');
+        document.getElementById('field-sort').value = item.sortOrder;
+
+        const existingTags = parseTagList(item.tags);
+        const customList = [];
+        existingTags.forEach(t => {
+          const registeredMatch = allTags.find(rt => rt.name.toLowerCase() === t.toLowerCase());
+          if (registeredMatch) {
+            selectedModalPresetTags.add(registeredMatch.name);
+          } else {
+            customList.push(t);
+          }
+        });
+        document.getElementById('field-custom-tags').value = customList.join(', ');
+      } else {
+        const maxSort = allMenuItems.reduce((max, i) => Math.max(max, i.sortOrder || 1000), 1000);
+        document.getElementById('item-modal-title').innerText = 'Add New Menu Item';
+        document.getElementById('edit-item-row').value = '0';
+        document.getElementById('field-code').value = '';
+        document.getElementById('field-desc').value = '';
+        document.getElementById('field-image-url').value = '';
+        setItemPhotoPreview('');
+        document.getElementById('item-photo-status').innerText = 'Optional · Square crop 320×320px';
+        populateCategoryDropdown(allCategories[0].name);
+        document.getElementById('field-status').value = 'Yes';
+        document.getElementById('field-sort').value = maxSort + 1;
+        document.getElementById('field-custom-tags').value = '';
+      }
+
+      renderModalTagPresets();
+      modal.style.display = 'flex';
+    }
+
+    function closeItemModal() { document.getElementById('item-modal').style.display = 'none'; }
+
+    async function submitItemForm() {
+      const saveBtn = document.getElementById('btn-save-item');
+
+      const combinedTags = sortTagsByOrder(Array.from(selectedModalPresetTags));
+      const customTags = parseTagList(document.getElementById('field-custom-tags').value);
+      customTags.forEach(ct => {
+        if (!combinedTags.some(t => t.toLowerCase() === ct.toLowerCase())) {
+          combinedTags.push(ct);
+        }
+      });
+
+      const payload = {
+        rowNumber: Number(document.getElementById('edit-item-row').value),
+        code: document.getElementById('field-code').value.trim(),
+        desc: document.getElementById('field-desc').value.trim(),
+        category: document.getElementById('field-category').value.trim(),
+        status: document.getElementById('field-status').value,
+        sortOrder: Number(document.getElementById('field-sort').value) || 1001,
+        tags: combinedTags.join(', '),
+        imageUrl: document.getElementById('field-image-url').value.trim()
+      };
+
+      if (!payload.code || !payload.desc || !payload.category) {
+        showToast('⚠️ Please fill in Code, Description, and Category');
+        return;
+      }
+
+      saveBtn.disabled = true;
+
+      try {
+        if (pendingCompressedImage) {
+          saveBtn.innerText = 'Uploading Photo...';
+          const upRes = await callAdminApi(
+            'uploadMenuItemImage',
+            payload.code,
+            pendingCompressedImage.base64,
+            pendingCompressedImage.mimeType
+          );
+          payload.imageUrl = upRes.imageUrl;
+        }
+
+        saveBtn.innerText = 'Saving...';
+        await callAdminApi('saveAdminMenuItem', payload);
+
+        pendingCompressedImage = null;
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Save Item';
+        closeItemModal();
+        showToast('✅ Menu item saved');
+        loadDashboard(true);
+      } catch (err) {
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Save Item';
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // TAB 2: CATEGORIES REGISTER
+    // ---------------------------------------------------------
+    function updateCategoryKpis() {
+      const total = allCategories.length;
+      const active = allCategories.filter(c => normalizeStatus(c.status) === 'yes').length;
+      const disabled = total - active;
+
+      document.getElementById('kpi-cat-total').innerText = total;
+      document.getElementById('kpi-cat-active').innerText = active;
+      document.getElementById('kpi-cat-disabled').innerText = disabled;
+    }
+
+    function setCatFilter(filter, btnEl) {
+      catStatusFilter = filter;
+      document.querySelectorAll('#cat-filter-pills .pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderCategoryList();
+    }
+
+    function renderCategoryList() {
+      const query = document.getElementById('cat-search').value.trim().toLowerCase();
+      const container = document.getElementById('cat-list-container');
+
+      const filtered = allCategories.filter(c => {
+        const st = normalizeStatus(c.status);
+        if (catStatusFilter !== 'ALL' && st !== catStatusFilter) return false;
+        if (query && !c.name.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding: 40px; color:#8e8e93;">No categories found</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const st = normalizeStatus(c.status);
+        return '<div class="item-card ' + (st === 'no' ? 'status-no' : '') + '">' +
+          '<div class="card-left">' +
+            '<div class="card-desc">' + escapeHtml(c.name) + '</div>' +
+            '<div class="card-meta">' +
+              '<span class="badge">Order: #' + c.sortOrder + '</span>' +
+              '<span class="badge">' + c.itemCount + ' item(s)</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card-right">' +
+            '<button class="btn-edit" onclick="openCatModal(' + c.rowNumber + ')">Edit</button>' +
+            '<select id="cat-sel-' + c.rowNumber + '" class="pill-select ' + st + '" onchange="changeCategoryStatus(' + c.rowNumber + ', this.value)">' +
+              '<option value="Yes"' + (st === 'yes' ? ' selected' : '') + '>✅ Active</option>' +
+              '<option value="No"' + (st === 'no' ? ' selected' : '') + '>⛔ Disabled</option>' +
+            '</select>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function changeCategoryStatus(rowNumber, newStatus) {
+      const sel = document.getElementById('cat-sel-' + rowNumber);
+      if (sel) sel.disabled = true;
+
+      try {
+        const res = await callAdminApi('toggleCategoryStatus', rowNumber, newStatus);
+        const cat = allCategories.find(c => c.rowNumber === rowNumber);
+        if (cat) cat.status = res.status;
+        writeAdminCache();
+        updateCategoryKpis();
+        renderCategoryList();
+        showToast(res.status === 'Yes' ? '✅ Category Active' : '⛔ Category Disabled');
+      } catch (err) {
+        if (sel) sel.disabled = false;
+        renderCategoryList();
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    function openCatModal(rowNumber) {
+      const modal = document.getElementById('cat-modal');
+      const delBtn = document.getElementById('btn-delete-cat');
+      const canDelete = canRoleDo('delete_categories');
+
+      if (rowNumber) {
+        const c = allCategories.find(x => x.rowNumber === rowNumber);
+        if (!c) return;
+        const st = normalizeStatus(c.status);
+        document.getElementById('cat-modal-title').innerText = 'Edit Category';
+        document.getElementById('edit-cat-row').value = c.rowNumber;
+        document.getElementById('field-cat-name').value = c.name;
+        document.getElementById('field-cat-sort').value = c.sortOrder;
+        document.getElementById('field-cat-status').value = (st === 'no') ? 'No' : 'Yes';
+        delBtn.style.display = (canDelete && c.itemCount === 0) ? 'inline-block' : 'none';
+      } else {
+        const maxSort = allCategories.reduce((max, c) => Math.max(max, c.sortOrder || 0), 0);
+        document.getElementById('cat-modal-title').innerText = 'Register New Category';
+        document.getElementById('edit-cat-row').value = '0';
+        document.getElementById('field-cat-name').value = '';
+        document.getElementById('field-cat-sort').value = maxSort + 1;
+        document.getElementById('field-cat-status').value = 'Yes';
+        delBtn.style.display = 'none';
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closeCatModal() { document.getElementById('cat-modal').style.display = 'none'; }
+
+    async function submitCatForm() {
+      const saveBtn = document.getElementById('btn-save-cat');
+      const payload = {
+        rowNumber: Number(document.getElementById('edit-cat-row').value),
+        name: document.getElementById('field-cat-name').value.trim(),
+        sortOrder: Number(document.getElementById('field-cat-sort').value) || 1,
+        status: document.getElementById('field-cat-status').value
+      };
+
+      if (!payload.name) { showToast('⚠️ Category Name is required'); return; }
+
+      saveBtn.disabled = true;
+      saveBtn.innerText = 'Saving...';
+
+      try {
+        await callAdminApi('saveAdminCategory', payload);
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Save Category';
+        closeCatModal();
+        showToast('✅ Category saved');
+        loadDashboard(true);
+      } catch (err) {
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Save Category';
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    async function confirmDeleteCategory() {
+      const rowNumber = Number(document.getElementById('edit-cat-row').value);
+      if (!rowNumber) return;
+
+      const delBtn = document.getElementById('btn-delete-cat');
+      delBtn.disabled = true;
+      delBtn.innerText = '...';
+
+      try {
+        await callAdminApi('deleteAdminCategory', rowNumber);
+        delBtn.disabled = false;
+        delBtn.innerText = 'Delete';
+        closeCatModal();
+        showToast('🗑️ Category removed');
+        loadDashboard(true);
+      } catch (err) {
+        delBtn.disabled = false;
+        delBtn.innerText = 'Delete';
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // TAB 2B: PRODUCT TAGS & DATE SCHEDULER LOGIC
+    // ---------------------------------------------------------
+    function computeTagScheduleState(tag) {
+      if (normalizeStatus(tag.status) === 'no') return 'disabled';
+      const today = serverTodayStr;
+      if (tag.startDate && today && today < tag.startDate) return 'scheduled';
+      if (tag.endDate && today && today > tag.endDate) return 'expired';
+      return 'active';
+    }
+
+    function updateTagKpis() {
+      const total = allTags.length;
+      const active = allTags.filter(t => computeTagScheduleState(t) === 'active').length;
+      const sched = allTags.filter(t => computeTagScheduleState(t) === 'scheduled').length;
+      const off = total - active - sched;
+
+      document.getElementById('kpi-tag-total').innerText = total;
+      document.getElementById('kpi-tag-active').innerText = active;
+      document.getElementById('kpi-tag-sched').innerText = sched;
+      document.getElementById('kpi-tag-expired').innerText = off;
+    }
+
+    function setTagFilter(filter, btnEl) {
+      tagStatusFilter = filter;
+      document.querySelectorAll('#tag-filter-pills .pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderTagList();
+    }
+
+    function renderTagList() {
+      const query = document.getElementById('tag-search').value.trim().toLowerCase();
+      const container = document.getElementById('tag-list-container');
+      
+      const sorted = [...allTags].sort((a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999) || a.name.localeCompare(b.name));
+      const filtered = sorted.filter(t => {
+        const state = computeTagScheduleState(t);
+        if (tagStatusFilter !== 'ALL' && state !== tagStatusFilter) return false;
+        if (query && !t.name.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding: 40px; color:#8e8e93;">No matching tags</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const st = normalizeStatus(t.status);
+        const state = computeTagScheduleState(t);
+        const colorCls = getTagColorClass(t.color);
+        const animCls = getTagAnimClass(t.animation);
+
+        const cardClass = state === 'disabled' ? 'status-no' :
+                          state === 'expired'  ? 'status-out' :
+                          state === 'scheduled'? 'status-sched' : '';
+
+        const stateBadgeMap = {
+          active:    '<span class="badge sched-badge-active">✅ Active Now</span>',
+          scheduled: '<span class="badge sched-badge-sched">🗓️ Scheduled</span>',
+          expired:   '<span class="badge sched-badge-expired">⌛ Expired</span>',
+          disabled:  '<span class="badge sched-badge-disabled">⛔ Disabled</span>'
+        };
+
+        let periodText = '♾️ Always On';
+        if (t.startDate && t.endDate) periodText = '📅 ' + t.startDate + ' → ' + t.endDate;
+        else if (t.startDate) periodText = '📅 From ' + t.startDate;
+        else if (t.endDate) periodText = '📅 Until ' + t.endDate;
+
+        const orderVal = (t.sortOrder !== undefined && t.sortOrder !== '') ? t.sortOrder : 99;
+
+        return '<div class="item-card ' + cardClass + '">' +
+          '<div class="card-left">' +
+            '<div style="margin-bottom:5px;">' +
+              '<span class="tag-pill ' + colorCls + ' ' + animCls + '" style="font-size:12.5px; padding:3px 9px;"><span class="tag-icon">' + t.icon + '</span> ' + escapeHtml(t.name) + '</span>' +
+            '</div>' +
+            '<div class="card-meta">' +
+              '<span class="badge">Order: #' + orderVal + '</span>' +
+              stateBadgeMap[state] +
+              '<span class="badge">' + periodText + '</span>' +
+              '<span class="badge">' + t.itemCount + ' item(s)</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card-right">' +
+            '<button class="btn-edit" onclick="openTagModal(' + t.rowNumber + ')">Edit</button>' +
+            '<select id="tag-sel-' + t.rowNumber + '" class="pill-select ' + st + '" onchange="changeTagStatus(' + t.rowNumber + ', this.value)">' +
+              '<option value="Yes"' + (st === 'yes' ? ' selected' : '') + '>✅ Enabled</option>' +
+              '<option value="No"' + (st === 'no' ? ' selected' : '') + '>⛔ Disabled</option>' +
+            '</select>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function changeTagStatus(rowNumber, newStatus) {
+      const sel = document.getElementById('tag-sel-' + rowNumber);
+      if (sel) sel.disabled = true;
+
+      try {
+        const res = await callAdminApi('toggleTagStatus', rowNumber, newStatus);
+        const tag = allTags.find(t => t.rowNumber === rowNumber);
+        if (tag) {
+          tag.status = res.status;
+          tag.scheduleState = computeTagScheduleState(tag);
+        }
+        writeAdminCache();
+        updateTagKpis();
+        renderTagList();
+        showToast(res.status === 'Yes' ? '✅ Tag Enabled' : '⛔ Tag Disabled');
+      } catch (err) {
+        if (sel) sel.disabled = false;
+        renderTagList();
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    function updateTagModalPreview() {
+      const previewEl = document.getElementById('tag-modal-preview');
+      if (!previewEl) return;
+      const name = document.getElementById('field-tag-name').value.trim() || 'Tag Preview';
+      const icon = document.getElementById('field-tag-icon').value.trim() || '🏷️';
+      const color = document.getElementById('field-tag-color').value || 'default';
+      const anim = document.getElementById('field-tag-anim').value || 'shimmer';
+      const colorCls = getTagColorClass(color);
+      const animCls = getTagAnimClass(anim);
+      previewEl.innerHTML = '<span class="tag-pill ' + colorCls + ' ' + animCls + '" style="font-size:12.5px; padding:3px 9px;"><span class="tag-icon">' + escapeHtml(icon) + '</span> ' + escapeHtml(name) + '</span>';
+    }
+
+    function openTagModal(rowNumber) {
+      const modal = document.getElementById('tag-modal');
+      const delBtn = document.getElementById('btn-delete-tag');
+
+      if (rowNumber) {
+        const t = allTags.find(x => x.rowNumber === rowNumber);
+        if (!t) return;
+        const st = normalizeStatus(t.status);
+        document.getElementById('tag-modal-title').innerText = 'Edit Tag (' + t.name + ')';
+        document.getElementById('edit-tag-row').value = t.rowNumber;
+        document.getElementById('field-tag-name').value = t.name;
+        document.getElementById('field-tag-sort').value = (t.sortOrder !== undefined && t.sortOrder !== '') ? t.sortOrder : 1;
+        document.getElementById('field-tag-icon').value = t.icon;
+        document.getElementById('field-tag-color').value = t.color || 'green';
+        document.getElementById('field-tag-anim').value = t.animation || 'shimmer';
+        document.getElementById('field-tag-start').value = t.startDate || '';
+        document.getElementById('field-tag-end').value = t.endDate || '';
+        document.getElementById('field-tag-status').value = (st === 'no') ? 'No' : 'Yes';
+        delBtn.style.display = 'inline-block';
+      } else {
+        const maxSort = allTags.reduce((max, t) => Math.max(max, Number(t.sortOrder) || 0), 0);
+        document.getElementById('tag-modal-title').innerText = 'Add Product Tag';
+        document.getElementById('edit-tag-row').value = '0';
+        document.getElementById('field-tag-name').value = '';
+        document.getElementById('field-tag-sort').value = maxSort + 1;
+        document.getElementById('field-tag-icon').value = '🎉';
+        document.getElementById('field-tag-color').value = 'red';
+        document.getElementById('field-tag-anim').value = 'pulse';
+        document.getElementById('field-tag-start').value = '';
+        document.getElementById('field-tag-end').value = '';
+        document.getElementById('field-tag-status').value = 'Yes';
+        delBtn.style.display = 'none';
+      }
+      updateTagModalPreview();
+      modal.style.display = 'flex';
+    }
+
+    function closeTagModal() { document.getElementById('tag-modal').style.display = 'none'; }
+
+    async function submitTagForm() {
+      const saveBtn = document.getElementById('btn-save-tag');
+      const rawSort = document.getElementById('field-tag-sort').value;
+      const payload = {
+        rowNumber: Number(document.getElementById('edit-tag-row').value),
+        name: document.getElementById('field-tag-name').value.trim(),
+        sortOrder: (rawSort !== '' && !isNaN(Number(rawSort))) ? Number(rawSort) : 99,
+        icon: document.getElementById('field-tag-icon').value.trim() || '🏷️',
+        color: document.getElementById('field-tag-color').value,
+        animation: document.getElementById('field-tag-anim').value,
+        startDate: document.getElementById('field-tag-start').value,
+        endDate: document.getElementById('field-tag-end').value,
+        status: document.getElementById('field-tag-status').value
+      };
+
+      if (!payload.name) {
+        showToast('⚠️ Tag Name is required');
+        return;
+      }
+      if (payload.startDate && payload.endDate && payload.startDate > payload.endDate) {
+        showToast('⚠️ Start Date cannot be after End Date');
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.innerText = 'Saving...';
+
+      try {
+        await callAdminApi('saveAdminTag', payload);
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Save Tag';
+        closeTagModal();
+        showToast('✅ Product tag saved');
+        loadDashboard(true);
+      } catch (err) {
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Save Tag';
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    async function confirmDeleteTag() {
+      const rowNumber = Number(document.getElementById('edit-tag-row').value);
+      if (!rowNumber) return;
+
+      const delBtn = document.getElementById('btn-delete-tag');
+      delBtn.disabled = true;
+      delBtn.innerText = '...';
+
+      try {
+        await callAdminApi('deleteAdminTag', rowNumber);
+        delBtn.disabled = false;
+        delBtn.innerText = 'Delete';
+        closeTagModal();
+        showToast('🗑️ Product tag removed');
+        loadDashboard(true);
+      } catch (err) {
+        delBtn.disabled = false;
+        delBtn.innerText = 'Delete';
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // TAB 3: USERS & ROLES
+    // ---------------------------------------------------------
+    function updateUserKpis() {
+      document.getElementById('kpi-role-admin').innerText = allUsers.filter(u => u.role === 'Admin').length;
+      document.getElementById('kpi-role-manager').innerText = allUsers.filter(u => u.role === 'Manager').length;
+      document.getElementById('kpi-role-supervisor').innerText = allUsers.filter(u => u.role === 'Supervisor').length;
+      document.getElementById('kpi-role-user').innerText = allUsers.filter(u => u.role === 'User').length;
+    }
+
+    function setUserFilter(filter, btnEl) {
+      userRoleFilter = filter;
+      document.querySelectorAll('#user-filter-pills .pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderUserList();
+    }
+
+    function renderUserList() {
+      const query = document.getElementById('user-search').value.trim().toLowerCase();
+      const container = document.getElementById('user-list-container');
+      const canManageUsers = canRoleDo('manage_users');
+
+      const filtered = allUsers.filter(u => {
+        if (userRoleFilter === 'Active' && u.status !== 'Active') return false;
+        if (userRoleFilter === 'Disabled' && u.status !== 'Disabled') return false;
+        if (['Admin', 'Manager', 'Supervisor', 'User'].includes(userRoleFilter) && u.role !== userRoleFilter) return false;
+        if (query) {
+          return u.name.toLowerCase().includes(query) || u.chatId.toLowerCase().includes(query);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding: 40px; color:#8e8e93;">No matching users</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(u => {
+        const isSelf = (u.chatId === callerChatId);
+        const isBlocked = (u.status === 'Disabled');
+        return '<div class="item-card ' + (isBlocked ? 'status-no' : '') + '">' +
+          '<div class="card-left">' +
+            '<div class="card-desc">' +
+              escapeHtml(u.name) +
+              (isSelf ? ' <span style="font-size:11px; color:#16a34a;">(You)</span>' : '') +
+              (isBlocked ? ' <span style="font-size:11px; color:#dc2626; font-weight:700;">[BLOCKED]</span>' : '') +
+            '</div>' +
+            '<div class="card-meta">' +
+              '<span class="badge">ID: ' + escapeHtml(u.chatId) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card-right" style="flex-wrap:wrap; justify-content:flex-end;">' +
+            (canManageUsers ? '<button class="btn-edit" onclick="openUserModal(' + u.rowNumber + ')">Edit</button>' : '') +
+            '<select id="role-sel-' + u.rowNumber + '" class="pill-select role-' + u.role + '" style="min-width:86px;"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserRole(' + u.rowNumber + ', this.value)">' +
+              '<option value="Admin"' + (u.role === 'Admin' ? ' selected' : '') + '>🔴 Admin</option>' +
+              '<option value="Manager"' + (u.role === 'Manager' ? ' selected' : '') + '>🟠 Manager</option>' +
+              '<option value="Supervisor"' + (u.role === 'Supervisor' ? ' selected' : '') + '>🔵 Supervisor</option>' +
+              '<option value="User"' + (u.role === 'User' ? ' selected' : '') + '>⚪ User</option>' +
+            '</select>' +
+            '<select id="ustatus-sel-' + u.rowNumber + '" class="pill-select ' + (isBlocked ? 'no' : 'yes') + '" style="min-width:88px;"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserStatus(' + u.rowNumber + ', this.value)">' +
+              '<option value="Active"' + (!isBlocked ? ' selected' : '') + '>✅ Active</option>' +
+              '<option value="Disabled"' + (isBlocked ? ' selected' : '') + '>⛔ Blocked</option>' +
+            '</select>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function changeUserStatus(rowNumber, newStatus) {
+      const sel = document.getElementById('ustatus-sel-' + rowNumber);
+      if (sel) sel.disabled = true;
+
+      try {
+        const res = await callAdminApi('toggleUserStatus', rowNumber, newStatus);
+        const u = allUsers.find(x => x.rowNumber === rowNumber);
+        if (u) u.status = res.status;
+        writeAdminCache();
+        updateUserKpis();
+        renderUserList();
+        showToast(res.status === 'Disabled' ? '⛔ User temporarily blocked' : '✅ User access restored');
+      } catch (err) {
+        if (sel) sel.disabled = false;
+        renderUserList();
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    async function changeUserRole(rowNumber, newRole) {
+      const sel = document.getElementById('role-sel-' + rowNumber);
+      if (sel) sel.disabled = true;
+
+      try {
+        const res = await callAdminApi('updateUserRole', rowNumber, newRole);
+        const u = allUsers.find(x => x.rowNumber === rowNumber);
+        if (u) u.role = res.role;
+        writeAdminCache();
+        updateUserKpis();
+        renderUserList();
+        showToast('✅ Role updated to ' + res.role);
+      } catch (err) {
+        if (sel) sel.disabled = false;
+        renderUserList();
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    function openUserModal(rowNumber) {
+      if (!canRoleDo('manage_users')) return;
+      const modal = document.getElementById('user-modal');
+      const deleteBtn = document.getElementById('btn-delete-user');
+
+      if (rowNumber) {
+        const u = allUsers.find(x => x.rowNumber === rowNumber);
+        if (!u) return;
+        document.getElementById('user-modal-title').innerText = 'Edit User (' + u.name + ')';
+        document.getElementById('edit-user-row').value = u.rowNumber;
+        document.getElementById('field-user-id').value = u.chatId;
+        document.getElementById('field-user-name').value = u.name;
+        document.getElementById('field-user-role').value = u.role;
+        document.getElementById('field-user-status').value = u.status || 'Active';
+        deleteBtn.style.display = (u.chatId === callerChatId) ? 'none' : 'inline-block';
+      } else {
+        document.getElementById('user-modal-title').innerText = 'Add Authorized User';
+        document.getElementById('edit-user-row').value = '0';
+        document.getElementById('field-user-id').value = '';
+        document.getElementById('field-user-name').value = '';
+        document.getElementById('field-user-role').value = 'User';
+        document.getElementById('field-user-status').value = 'Active';
+        deleteBtn.style.display = 'none';
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closeUserModal() { document.getElementById('user-modal').style.display = 'none'; }
+
+    async function submitUserForm() {
+      const saveBtn = document.getElementById('btn-save-user');
+      const payload = {
+        rowNumber: Number(document.getElementById('edit-user-row').value),
+        chatId: document.getElementById('field-user-id').value.trim(),
+        name: document.getElementById('field-user-name').value.trim(),
+        role: document.getElementById('field-user-role').value,
+        status: document.getElementById('field-user-status').value
+      };
+
+      if (!payload.chatId || !payload.name) { showToast('⚠️ Chat ID and Name are required'); return; }
+
+      saveBtn.disabled = true;
+      saveBtn.innerText = 'Saving...';
+
+      try {
+        await callAdminApi('saveAdminUser', payload);
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Save User';
+        closeUserModal();
+        showToast('✅ User saved');
+        loadDashboard(true);
+      } catch (err) {
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Save User';
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    async function confirmDeleteUser() {
+      const rowNumber = Number(document.getElementById('edit-user-row').value);
+      if (!rowNumber) return;
+
+      const delBtn = document.getElementById('btn-delete-user');
+      delBtn.disabled = true;
+      delBtn.innerText = '...';
+
+      try {
+        await callAdminApi('deleteAdminUser', rowNumber);
+        delBtn.disabled = false;
+        delBtn.innerText = 'Delete';
+        closeUserModal();
+        showToast('🗑️ User removed');
+        loadDashboard(true);
+      } catch (err) {
+        delBtn.disabled = false;
+        delBtn.innerText = 'Delete';
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // TAB 4: ROLE PERMISSIONS MATRIX
+    // ---------------------------------------------------------
+    function renderPermissionsMatrix() {
+      const tbody = document.getElementById('perm-table-body');
+      if (!tbody) return;
+
+      if (!allPermissions || allPermissions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:#8e8e93;">No permissions loaded</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = allPermissions.map(p => {
+        const renderCell = (role) => {
+          const checked = Boolean(p[role]);
+          const btnId = 'perm-' + p.key + '-' + role;
+          return '<td><button id="' + btnId + '" class="tick-btn ' + (checked ? 'checked' : '') + '" onclick="onTogglePermission(\'' + p.key + '\', \'' + role + '\', ' + (!checked) + ')">' + (checked ? '✓' : '') + '</button></td>';
+        };
+
+        return '<tr>' +
+          '<td>' + escapeHtml(p.label) + '</td>' +
+          '<td><span class="tick-btn locked">✓</span></td>' +
+          renderCell('Manager') +
+          renderCell('Supervisor') +
+          renderCell('User') +
+        '</tr>';
+      }).join('');
+    }
+
+    async function onTogglePermission(permKey, targetRole, newState) {
+      const btn = document.getElementById('perm-' + permKey + '-' + targetRole);
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await callAdminApi('toggleRolePermission', permKey, targetRole, newState);
+        const item = allPermissions.find(x => x.key === res.permKey);
+        if (item) item[res.targetRole] = res.allowed;
+        writeAdminCache();
+        renderPermissionsMatrix();
+        showToast((res.allowed ? '✅ Enabled' : '⛔ Disabled') + ' for ' + res.targetRole);
+      } catch (err) {
+        if (btn) btn.disabled = false;
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
