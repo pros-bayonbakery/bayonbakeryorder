@@ -1086,6 +1086,43 @@
       cursor: pointer;
     }
   </style>
+  <style>
+  /* Cross-platform viewport & safe-area support (iOS, Android, Windows, Web) */
+  html, body {
+    height: 100vh;
+    height: 100dvh;
+    overscroll-behavior: none;
+  }
+
+  .main-shell {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .footer-bar {
+    padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-card {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Prevent iOS WebView auto-zoom on input focus */
+  @media (pointer: coarse) {
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea,
+    .input-box,
+    .search-input,
+    .form-control,
+    .history-search,
+    .history-date {
+      font-size: 16px !important;
+    }
+  }
+</style>
 </head>
 <body>
 
@@ -2164,6 +2201,16 @@
 
     function closeConfirmModal() {
       document.getElementById('confirm-modal').style.display = 'none';
+    }
+
+    function closeTelegramApp() {
+      try {
+        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.close === 'function') {
+          window.Telegram.WebApp.close();
+        } else if (tg && typeof tg.close === 'function') {
+          tg.close();
+        }
+      } catch (e) {}
     }
 
     async function confirmAndSubmitOrder() {
