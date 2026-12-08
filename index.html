@@ -31,13 +31,15 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       background-color: var(--cream);
       color: var(--text-main);
       display: flex;
       flex-direction: column;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
     }
 
     /* ========================================================= */
@@ -693,6 +695,7 @@
       background: #ffffff;
       border-top: 1px solid var(--border);
       padding: 9px 14px;
+      padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px));
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -776,8 +779,10 @@
       max-width: 520px;
       border-radius: 22px 22px 0 0;
       padding: 14px 16px 20px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.22);
       max-height: 88vh;
+      max-height: 88dvh;
       display: flex;
       flex-direction: column;
       animation: sheetSlideUp 0.22s ease-out;
@@ -885,6 +890,23 @@
     .btn-confirm:disabled, .btn-close:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+
+    /* ========================================================= */
+    /* PREVENT iOS WEBVIEW AUTO-ZOOM ON TOUCH INPUT FOCUS        */
+    /* ========================================================= */
+    @media (pointer: coarse) {
+      input[type="text"],
+      input[type="number"],
+      input[type="date"],
+      select,
+      textarea,
+      .input-box,
+      .qty-input,
+      .history-search,
+      .history-date {
+        font-size: 16px !important;
+      }
     }
 
     /* ========================================================= */
@@ -1023,7 +1045,8 @@
     .history-list {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 14px 24px;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px calc(24px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1086,43 +1109,6 @@
       cursor: pointer;
     }
   </style>
-  <style>
-  /* Cross-platform viewport & safe-area support (iOS, Android, Windows, Web) */
-  html, body {
-    height: 100vh;
-    height: 100dvh;
-    overscroll-behavior: none;
-  }
-
-  .main-shell {
-    height: 100vh;
-    height: 100dvh;
-  }
-
-  .footer-bar {
-    padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .modal-card {
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  }
-
-  /* Prevent iOS WebView auto-zoom on input focus */
-  @media (pointer: coarse) {
-    input[type="text"],
-    input[type="number"],
-    input[type="date"],
-    select,
-    textarea,
-    .input-box,
-    .search-input,
-    .form-control,
-    .history-search,
-    .history-date {
-      font-size: 16px !important;
-    }
-  }
-</style>
 </head>
 <body>
 
@@ -1258,7 +1244,7 @@
 
     if (!initDataRaw) {
       document.body.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100%;padding:24px;text-align:center;font-family:sans-serif;background:#faf7f2;color:#1c1917;">' +
+        '<div style="display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh;width:100%;padding:24px;text-align:center;font-family:sans-serif;background:#faf7f2;color:#1c1917;">' +
           '<div style="background:#fff;padding:28px 22px;border-radius:16px;border:1px solid #ebe4d8;max-width:340px;">' +
             '<div style="font-size:36px;margin-bottom:10px;">🔒</div>' +
             '<h2 style="font-size:18px;margin-bottom:6px;">Telegram Access Only</h2>' +
@@ -2201,16 +2187,6 @@
 
     function closeConfirmModal() {
       document.getElementById('confirm-modal').style.display = 'none';
-    }
-
-    function closeTelegramApp() {
-      try {
-        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.close === 'function') {
-          window.Telegram.WebApp.close();
-        } else if (tg && typeof tg.close === 'function') {
-          tg.close();
-        }
-      } catch (e) {}
     }
 
     async function confirmAndSubmitOrder() {
