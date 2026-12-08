@@ -1209,7 +1209,7 @@
     // =========================================================================
     const GAS_API_URL = "https://bayon-api.pros-ea2.workers.dev/";
 
-    const tg = window.Telegram?.WebApp || null;
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
     const initDataRaw = tg ? (tg.initData || '') : '';
     if (!initDataRaw) {
       document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif;"><h2>🔒 Telegram Access Only</h2><p>Please open this store from the Bayon Bakery Telegram bot.</p></div>';
@@ -2203,17 +2203,18 @@
 
         const targetChatId = customerChatId || "BLANK";
 
-        fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'place_order',
-            customerName: customerName,
-            orderItems: order,
-            customerChatId: targetChatId,
-            rawUserId: telegramUserId
-          })
-        })
+        const response = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'place_order',
+              initData: initDataRaw,
+              customerName: customerName,
+              orderItems: orderItems,
+              customerChatId: chatId,
+              rawUserId: rawUserId
+            })
+          });
           .then(res => res.json())
           .then(data => {
             if (!data.ok) throw new Error(data.error || "Order submission failed");
