@@ -1549,19 +1549,50 @@
     // =========================================================================
     const GAS_API_URL = "https://bayon-api.pros-ea2.workers.dev/";
 
-    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-    const urlParams = new URLSearchParams(window.location.search);
-    let callerChatId = (urlParams.get('chatId') || '').trim();
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+const initDataRaw = tg ? (tg.initData || '') : '';
+let callerChatId = '';
 
-    if (tg) {
-      try {
-        tg.ready();
-        tg.expand();
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
-          callerChatId = String(tg.initDataUnsafe.user.id);
-        }
-      } catch (e) {}
+if (tg) {
+  try {
+    tg.ready();
+    tg.expand();
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+      callerChatId = String(tg.initDataUnsafe.user.id);
     }
+  } catch (e) {}
+}
+
+// Block direct browser access outside Telegram
+if (!initDataRaw) {
+  document.body.innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100%;padding:24px;text-align:center;font-family:sans-serif;background:#f5f5f7;color:#1c1c1e;">' +
+      '<div style="background:#fff;padding:28px 22px;border-radius:16px;border:1px solid #e5e5ea;max-width:340px;">' +
+        '<div style="font-size:36px;margin-bottom:10px;">🔒</div>' +
+        '<h2 style="font-size:18px;margin-bottom:6px;">Telegram Access Only</h2>' +
+        '<p style="font-size:13px;color:#636366;">Please open this Admin Panel directly from the Bayon Bakery Telegram bot.</p>' +
+      '</div>' +
+    '</div>';
+  throw new Error('Blocked non-Telegram browser');
+}
+
+async function callAdminApi(method, ...args) {
+  const response = await fetch(GAS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'admin_action',
+      method: method,
+      initData: initDataRaw,
+      args: args
+    })
+  });
+  const json = await response.json();
+  if (!json.ok) {
+    throw new Error(json.error || 'Server request failed');
+  }
+  return json.result;
+}
 
     // Drop-in replacement for google.script.run via GitHub Pages fetch()
     async function callAdminApi(method, ...args) {
