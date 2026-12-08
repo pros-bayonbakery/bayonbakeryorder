@@ -1209,12 +1209,11 @@
     // =========================================================================
     const GAS_API_URL = "https://bayon-api.pros-ea2.workers.dev/";
 
-    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-    if (tg) {
-      try {
-        tg.ready();
-        tg.expand();
-      } catch (e) {}
+    const tg = window.Telegram?.WebApp || null;
+    const initDataRaw = tg ? (tg.initData || '') : '';
+    if (!initDataRaw) {
+      document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif;"><h2>🔒 Telegram Access Only</h2><p>Please open this store from the Bayon Bakery Telegram bot.</p></div>';
+      throw new Error('Blocked non-Telegram browser');
     }
 
     const urlParams = new URLSearchParams(window.location.search);
