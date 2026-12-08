@@ -1205,14 +1205,29 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATION: PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL (/exec) BELOW
+    // CONFIGURATION: CLOUDFLARE WORKER API PROXY URL
     // =========================================================================
     const GAS_API_URL = "https://bayon-api.pros-ea2.workers.dev/";
 
     const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
     const initDataRaw = tg ? (tg.initData || '') : '';
+
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch (e) {}
+    }
+
     if (!initDataRaw) {
-      document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif;"><h2>🔒 Telegram Access Only</h2><p>Please open this store from the Bayon Bakery Telegram bot.</p></div>';
+      document.body.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100%;padding:24px;text-align:center;font-family:sans-serif;background:#faf7f2;color:#1c1917;">' +
+          '<div style="background:#fff;padding:28px 22px;border-radius:16px;border:1px solid #ebe4d8;max-width:340px;">' +
+            '<div style="font-size:36px;margin-bottom:10px;">🔒</div>' +
+            '<h2 style="font-size:18px;margin-bottom:6px;">Telegram Access Only</h2>' +
+            '<p style="font-size:13px;color:#78716c;">Please open this store from the Bayon Bakery Telegram bot.</p>' +
+          '</div>' +
+        '</div>';
       throw new Error('Blocked non-Telegram browser');
     }
 
@@ -1519,7 +1534,7 @@
     }
 
     // ----------------------------------------------------
-    // STORE TABS & ORDER HISTORY (FETCH API)
+    // STORE TABS & ORDER HISTORY (FETCH API WITH INITDATA)
     // ----------------------------------------------------
     let userOrderHistory = [];
     let historyLoaded = false;
@@ -1552,15 +1567,8 @@
       const container = document.getElementById('history-list-container');
       container.innerHTML = `<div style="text-align:center; padding: 40px; color:#78716c;">Loading your past orders...</div>`;
 
-      let activeId = '';
-      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
-        activeId = String(tg.initDataUnsafe.user.id);
-      } else if (customerChatId && customerChatId !== 'BLANK') {
-        activeId = String(customerChatId);
-      }
-
       try {
-        const res = await fetch(`${GAS_API_URL}?action=get_history&chatId=${encodeURIComponent(activeId)}`);
+        const res = await fetch(`${GAS_API_URL}?action=get_history&initData=${encodeURIComponent(initDataRaw)}`);
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Failed to load history");
         historyLoaded = true;
@@ -1784,11 +1792,16 @@
       }
       updateCartSummary();
 
-      // Fetch live Menu & Tag Styles from Google Apps Script
-      fetch(`${GAS_API_URL}?action=get_storefront`)
+      // Fetch live Menu & Tag Styles from Google Apps Script with initData
+      fetch(`${GAS_API_URL}?action=get_storefront&initData=${encodeURIComponent(initDataRaw)}`)
         .then(res => res.json())
         .then(data => {
-          if (!data.ok || !Array.isArray(data.menu)) return;
+          if (!data.ok || !Array.isArray(data.menu)) {
+            if (!data.ok && data.error) {
+              showAlert("⚠️ " + data.error);
+            }
+            return;
+          }
 
           if (data.tagStyles && typeof data.tagStyles === 'object') {
             serverTagStyles = data.tagStyles;
@@ -2153,7 +2166,7 @@
       document.getElementById('confirm-modal').style.display = 'none';
     }
 
-    function confirmAndSubmitOrder() {
+    async function confirmAndSubmitOrder() {
       const confirmBtn = document.getElementById('modal-submit-btn');
       const closeBtn = document.getElementById('modal-close-btn');
 
@@ -2204,57 +2217,48 @@
         const targetChatId = customerChatId || "BLANK";
 
         const response = await fetch(GAS_API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'place_order',
-              initData: initDataRaw,
-              customerName: customerName,
-              orderItems: orderItems,
-              customerChatId: chatId,
-              rawUserId: rawUserId
-            })
-          });
-          .then(res => res.json())
-          .then(data => {
-            if (!data.ok) throw new Error(data.error || "Order submission failed");
-            const orderId = data.orderId;
-
-            closeConfirmModal();
-
-            for (const code in orderQuantities) {
-              delete orderQuantities[code];
-            }
-            clearSavedDraft();
-            historyLoaded = false;
-            renderMenu();
-            updateCartSummary();
-
-            if (confirmBtn) {
-              confirmBtn.innerText = "✅ Place Order";
-              confirmBtn.disabled = false;
-            }
-            if (closeBtn) closeBtn.disabled = false;
-
-            showAlert("Order " + orderId + " placed!", function() {
-              closeTelegramApp();
-            });
-
-            setTimeout(function() {
-              closeTelegramApp();
-            }, 1500);
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'place_order',
+            initData: initDataRaw,
+            customerName: customerName,
+            orderItems: order,
+            customerChatId: targetChatId,
+            rawUserId: telegramUserId
           })
-          .catch((error) => {
-            showAlert("Order Failed: " + error.message);
-            if (confirmBtn) {
-              confirmBtn.innerText = "✅ Place Order";
-              confirmBtn.disabled = false;
-            }
-            if (closeBtn) closeBtn.disabled = false;
-          });
+        });
+
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "Order submission failed");
+        const orderId = data.orderId;
+
+        closeConfirmModal();
+
+        for (const code in orderQuantities) {
+          delete orderQuantities[code];
+        }
+        clearSavedDraft();
+        historyLoaded = false;
+        renderMenu();
+        updateCartSummary();
+
+        if (confirmBtn) {
+          confirmBtn.innerText = "✅ Place Order";
+          confirmBtn.disabled = false;
+        }
+        if (closeBtn) closeBtn.disabled = false;
+
+        showAlert("Order " + orderId + " placed!", function() {
+          closeTelegramApp();
+        });
+
+        setTimeout(function() {
+          closeTelegramApp();
+        }, 1500);
 
       } catch (err) {
-        showAlert("App Error: " + err.message);
+        showAlert("Order Failed: " + err.message);
         if (confirmBtn) {
           confirmBtn.innerText = "✅ Place Order";
           confirmBtn.disabled = false;
