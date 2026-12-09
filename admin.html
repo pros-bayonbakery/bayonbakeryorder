@@ -1971,7 +1971,7 @@
       return json.result;
     }
 
-    const ADMIN_CACHE_KEY = 'bayon_admin_dash_v6_' + (callerChatId || 'default');
+    const ADMIN_CACHE_KEY = 'bayon_admin_dash_v7_' + (callerChatId || 'default');
 
     function readAdminCache() {
       try {
@@ -2035,6 +2035,20 @@
     let selectedModalPresetTags = new Set();
     let pendingCompressedImage = null;
     let toastTimer = null;
+
+    // ---------------------------------------------------------
+    // STRICT BOOLEAN / YES-NO PARSER FOR BULK CONFIRM
+    // ---------------------------------------------------------
+    function parseYesNoFlag(raw) {
+      if (raw === true || raw === 1) return true;
+      const val = String(raw ?? '').trim().toLowerCase();
+      return val === 'yes' || val === 'true' || val === '1';
+    }
+
+    function isUserBulkAllowed(u) {
+      if (!u) return false;
+      return u.role === 'Admin' || parseYesNoFlag(u.canBulkConfirm);
+    }
 
     // ---------------------------------------------------------
     // PHOTO COMPRESSOR & PREVIEW HELPERS
@@ -2269,8 +2283,8 @@
     function syncBulkConfirmAccess(explicitFlag) {
       const meRecord = allUsers.find(u => u.chatId === callerChatId);
       const allowed = explicitFlag !== undefined
-        ? Boolean(explicitFlag)
-        : (meRecord ? normalizeStatus(meRecord.canBulkConfirm) === 'yes' : false);
+        ? parseYesNoFlag(explicitFlag)
+        : (meRecord ? parseYesNoFlag(meRecord.canBulkConfirm) : false);
       canBulkConfirmOrders = (callerRole === 'Admin') || allowed;
 
       const badge = document.getElementById('caller-role-badge');
@@ -3559,10 +3573,6 @@
       renderUserList();
     }
 
-    function isUserBulkAllowed(u) {
-      return u.role === 'Admin' || normalizeStatus(u.canBulkConfirm) === 'yes';
-    }
-
     function renderUserList() {
       const query = document.getElementById('user-search').value.trim().toLowerCase();
       const container = document.getElementById('user-list-container');
@@ -3635,13 +3645,23 @@
       try {
         const res = await callAdminApi('toggleUserBulkConfirm', rowNumber, newVal);
         const u = allUsers.find(x => x.rowNumber === rowNumber);
-        if (u) u.canBulkConfirm = res.canBulkConfirm;
+
+        // Accept res.canBulkConfirm, res.status, res.allowed, or fall back to requested newVal
+        const rawReturned = (res && res.canBulkConfirm !== undefined)
+          ? res.canBulkConfirm
+          : ((res && res.status !== undefined)
+            ? res.status
+            : ((res && res.allowed !== undefined) ? res.allowed : newVal));
+
+        const normalized = parseYesNoFlag(rawReturned) ? 'Yes' : 'No';
+
+        if (u) u.canBulkConfirm = normalized;
         if (u && u.chatId === callerChatId) {
-          syncBulkConfirmAccess(normalizeStatus(res.canBulkConfirm) === 'yes');
+          syncBulkConfirmAccess(normalized === 'Yes');
         }
         writeAdminCache();
         renderUserList();
-        showToast(res.canBulkConfirm === 'Yes' ? '⚡ Bulk Confirm enabled for user' : '🚫 Bulk Confirm revoked for user');
+        showToast(normalized === 'Yes' ? '⚡ Bulk Confirm enabled for user' : '🚫 Bulk Confirm revoked for user');
       } catch (err) {
         if (sel) sel.disabled = false;
         renderUserList();
@@ -3705,7 +3725,7 @@
         document.getElementById('field-user-name').value = u.name;
         document.getElementById('field-user-role').value = u.role;
         document.getElementById('field-user-status').value = u.status || 'Active';
-        document.getElementById('field-user-bulk').value = (normalizeStatus(u.canBulkConfirm) === 'yes') ? 'Yes' : 'No';
+        document.getElementById('field-user-bulk').value = isUserBulkAllowed(u) ? 'Yes' : 'No';
         deleteBtn.style.display = (u.chatId === callerChatId) ? 'none' : 'inline-block';
       } else {
         document.getElementById('user-modal-title').innerText = 'Add Authorized User';
