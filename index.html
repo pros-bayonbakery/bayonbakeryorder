@@ -1589,9 +1589,21 @@
     async function loadUserOrderHistory() {
       const container = document.getElementById('history-list-container');
       container.innerHTML = `<div style="text-align:center; padding: 40px; color:#78716c;">Loading your past orders...</div>`;
-
+    
+      const fromDate = document.getElementById('history-from-date')?.value || '';
+      const toDate = document.getElementById('history-to-date')?.value || '';
+    
       try {
-        const res = await fetch(`${GAS_API_URL}?action=get_history&initData=${encodeURIComponent(initDataRaw)}`);
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'get_history',
+            initData: initDataRaw,
+            startDate: fromDate,
+            endDate: toDate
+          })
+        });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Failed to load history");
         historyLoaded = true;
