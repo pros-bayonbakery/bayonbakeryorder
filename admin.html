@@ -1089,6 +1089,37 @@
       flex-shrink: 0;
     }
 
+    .user-card {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    
+    .user-card .card-left {
+      width: 100%;
+    }
+    
+    .user-card .card-desc {
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    
+    .user-card .user-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      padding-top: 8px;
+      border-top: 1px dashed #efeff4;
+    }
+    
+    .user-card .user-actions-grid .btn-edit,
+    .user-card .user-actions-grid .pill-select {
+      width: 100%;
+      min-width: 0;
+      text-align: center;
+    }
+
     .btn-edit {
       background: #f2f2f7;
       border: 1px solid #d1d1d6;
@@ -3601,12 +3632,12 @@
         const hasBulk = isUserBulkAllowed(u);
         const safeRole = escapeHtml(u.role);
 
-        return '<div class="item-card ' + (isBlocked ? 'status-no' : '') + '">' +
+        return '<div class="item-card user-card ' + (isBlocked ? 'status-no' : '') + '">' +
           '<div class="card-left">' +
             '<div class="card-desc">' +
               escapeHtml(u.name) +
-              (isSelf ? ' <span style="font-size:11px; color:#16a34a;">(You)</span>' : '') +
-              (isBlocked ? ' <span style="font-size:11px; color:#dc2626; font-weight:700;">[BLOCKED]</span>' : '') +
+              (isSelf ? ' <span style="font-size:11.5px; color:#16a34a;">(You)</span>' : '') +
+              (isBlocked ? ' <span style="font-size:11.5px; color:#dc2626; font-weight:700;">[BLOCKED]</span>' : '') +
             '</div>' +
             '<div class="card-meta">' +
               '<span class="badge">ID: ' + escapeHtml(u.chatId) + '</span>' +
@@ -3615,21 +3646,21 @@
                 : '<span class="badge">🚫 No Bulk</span>') +
             '</div>' +
           '</div>' +
-          '<div class="card-right" style="flex-wrap:wrap; justify-content:flex-end;">' +
-            (canManageUsers ? '<button type="button" class="btn-edit" onclick="openUserModal(' + Number(u.rowNumber) + ')">Edit</button>' : '') +
-            '<select id="bulk-sel-' + Number(u.rowNumber) + '" class="pill-select ' + (hasBulk ? 'yes' : 'neutral') + '" style="min-width:92px;"' +
+          '<div class="user-actions-grid">' +
+            (canManageUsers ? '<button type="button" class="btn-edit" onclick="openUserModal(' + Number(u.rowNumber) + ')">✏️ Edit User</button>' : '<div></div>') +
+            '<select id="bulk-sel-' + Number(u.rowNumber) + '" class="pill-select ' + (hasBulk ? 'yes' : 'neutral') + '"' +
               ((!canManageUsers || isAdminRole) ? ' disabled title="Admins always have Bulk Confirm"' : '') +
               ' onchange="changeUserBulkConfirm(' + Number(u.rowNumber) + ', this.value)">' +
               '<option value="Yes"' + (hasBulk ? ' selected' : '') + '>⚡ Bulk: Yes</option>' +
               '<option value="No"' + (!hasBulk ? ' selected' : '') + '>🚫 Bulk: No</option>' +
             '</select>' +
-            '<select id="role-sel-' + Number(u.rowNumber) + '" class="pill-select role-' + safeRole + '" style="min-width:86px;"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserRole(' + Number(u.rowNumber) + ', this.value)">' +
+            '<select id="role-sel-' + Number(u.rowNumber) + '" class="pill-select role-' + safeRole + '"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserRole(' + Number(u.rowNumber) + ', this.value)">' +
               '<option value="Admin"' + (u.role === 'Admin' ? ' selected' : '') + '>🔴 Admin</option>' +
               '<option value="Manager"' + (u.role === 'Manager' ? ' selected' : '') + '>🟠 Manager</option>' +
               '<option value="Supervisor"' + (u.role === 'Supervisor' ? ' selected' : '') + '>🔵 Supervisor</option>' +
               '<option value="User"' + (u.role === 'User' ? ' selected' : '') + '>⚪ User</option>' +
             '</select>' +
-            '<select id="ustatus-sel-' + Number(u.rowNumber) + '" class="pill-select ' + (isBlocked ? 'no' : 'yes') + '" style="min-width:88px;"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserStatus(' + Number(u.rowNumber) + ', this.value)">' +
+            '<select id="ustatus-sel-' + Number(u.rowNumber) + '" class="pill-select ' + (isBlocked ? 'no' : 'yes') + '"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserStatus(' + Number(u.rowNumber) + ', this.value)">' +
               '<option value="Active"' + (!isBlocked ? ' selected' : '') + '>✅ Active</option>' +
               '<option value="Disabled"' + (isBlocked ? ' selected' : '') + '>⛔ Blocked</option>' +
             '</select>' +
