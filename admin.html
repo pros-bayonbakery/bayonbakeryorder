@@ -139,7 +139,6 @@
     .tag-orange  { background: #ffedd5; color: #c2410c; }
     .tag-default { background: #f1f5f9; color: #334155; }
 
-    /* Selectable Animation Styles */
     .anim-shimmer::after {
       content: "";
       position: absolute;
@@ -297,6 +296,7 @@
       flex-direction: column;
       gap: 6px;
       flex: 1;
+      overflow-y: auto;
     }
 
     .side-link {
@@ -442,6 +442,19 @@
       border-radius: 10px;
       padding: 6px 4px;
       text-align: center;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card.clickable {
+      cursor: pointer;
+      border-color: #bfdbfe;
+      background: #f8fbff;
+    }
+
+    .kpi-card.clickable:hover {
+      border-color: #2563eb;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+      transform: translateY(-1px);
     }
 
     .kpi-val {
@@ -622,6 +635,17 @@
       border-radius: 11px;
       padding: 9px 11px;
       background: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .demand-row:hover {
+      border-color: #f5c542;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .demand-row:active {
+      transform: scale(0.99);
     }
 
     .demand-row.top-rank {
@@ -695,6 +719,78 @@
     }
 
     .zero-row.is-out { background: #fffbeb; border-color: #fde68a; }
+
+    /* ========================================================= */
+    /* ALL ORDERS CARDS (ADMIN VIEW)                             */
+    /* ========================================================= */
+    .order-card {
+      background: #ffffff;
+      border: 1px solid #e5e5ea;
+      border-radius: 13px;
+      padding: 11px 13px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .order-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .order-card-id {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #1c1c1e;
+    }
+
+    .order-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .order-status-pill.Completed { background: #dcfce7; color: #15803d; }
+    .order-status-pill.Confirmed { background: #dbeafe; color: #1d4ed8; }
+    .order-status-pill.Pending   { background: #fef3c7; color: #b45309; }
+    .order-status-pill.Rejected  { background: #fee2e2; color: #dc2626; }
+
+    .order-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #636366;
+    }
+
+    .order-items-box {
+      background: #f9f9fb;
+      border: 1px solid #efeff4;
+      border-radius: 9px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+    }
+
+    .order-item-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .order-item-line.highlighted {
+      background: #fef3c7;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
 
     /* ========================================================= */
     /* CARDS LIST (MENU, CATEGORIES, TAGS, USERS)                */
@@ -1017,44 +1113,30 @@
       display: none;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
-  </style>
-  <style>
-  /* Cross-platform viewport & safe-area support (iOS, Android, Windows, Web) */
-  html, body {
-    height: 100vh;
-    height: 100dvh;
-    overscroll-behavior: none;
-  }
 
-  .main-shell {
-    height: 100vh;
-    height: 100dvh;
-  }
-
-  .footer-bar {
-    padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .modal-card {
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  }
-
-  /* Prevent iOS WebView auto-zoom on input focus */
-  @media (pointer: coarse) {
-    input[type="text"],
-    input[type="number"],
-    input[type="date"],
-    select,
-    textarea,
-    .input-box,
-    .search-input,
-    .form-control,
-    .history-search,
-    .history-date {
-      font-size: 16px !important;
+    html, body {
+      height: 100vh;
+      height: 100dvh;
+      overscroll-behavior: none;
     }
-  }
-</style>
+
+    .main-shell {
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    @media (pointer: coarse) {
+      input[type="text"],
+      input[type="number"],
+      input[type="date"],
+      select,
+      textarea,
+      .search-input,
+      .form-control {
+        font-size: 16px !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -1075,6 +1157,7 @@
     </div>
     <nav class="sidebar-nav">
       <button class="side-link active" id="nav-btn-demand" onclick="switchTab('demand')">📊 Live Demand</button>
+      <button class="side-link" id="nav-btn-orders" onclick="switchTab('orders')">📋 All Orders</button>
       <button class="side-link" id="nav-btn-menu" onclick="switchTab('menu')">🥐 Menu & Stock</button>
       <button class="side-link" id="nav-btn-categories" onclick="switchTab('categories')">🏷️ Categories</button>
       <button class="side-link" id="nav-btn-tags" onclick="switchTab('tags')">🔖 Product Tags</button>
@@ -1102,9 +1185,9 @@
     <!-- ========================================================= -->
     <div id="view-demand" class="view-scroll-body">
       <div class="kpi-bar">
-        <div class="kpi-card">
+        <div class="kpi-card clickable" onclick="openAllOrdersFromDemand()" title="Tap to view all orders for this period">
           <div class="kpi-val blue" id="kpi-dem-orders">-</div>
-          <div class="kpi-label">Valid Orders</div>
+          <div class="kpi-label">Valid Orders ↗</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val green" id="kpi-dem-units">-</div>
@@ -1145,7 +1228,7 @@
       </div>
 
       <div class="demand-meta-strip">
-        <span id="demand-period-label">Period: Today</span>
+        <span id="demand-period-label">Period: Today · Tap any item to inspect orders</span>
         <span id="demand-updated-at"></span>
       </div>
 
@@ -1169,6 +1252,57 @@
             <div style="text-align:center; padding: 30px; color:#8e8e93;">Checking unsold items...</div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 0B: ALL ORDERS INSPECTOR                              -->
+    <!-- ========================================================= -->
+    <div id="view-orders" class="view-scroll-body" style="display:none;">
+      <div class="kpi-bar">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-ord-total">0</div>
+          <div class="kpi-label">Total Orders</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val blue" id="kpi-ord-confirmed">0</div>
+          <div class="kpi-label">Confirmed</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val green" id="kpi-ord-completed">0</div>
+          <div class="kpi-label">Completed</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val amber" id="kpi-ord-pending">0</div>
+          <div class="kpi-label">Pending</div>
+        </div>
+      </div>
+
+      <div class="custom-date-bar open" style="padding-top:6px;">
+        <label class="date-field-wrap">
+          <span>From:</span>
+          <input type="date" id="orders-start-date" onchange="loadAdminAllOrders()" />
+        </label>
+        <label class="date-field-wrap">
+          <span>To:</span>
+          <input type="date" id="orders-end-date" onchange="loadAdminAllOrders()" />
+        </label>
+        <button class="btn-refresh" onclick="clearAdminOrderFilters()">All Dates</button>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="orders-search" class="search-input" placeholder="🔍 Search Order ID, Customer, User, or Item..." oninput="renderAdminOrdersList()" />
+        <div class="filter-pills" id="orders-status-pills">
+          <button class="pill active" onclick="setAdminOrderStatusFilter('ALL', this)">All</button>
+          <button class="pill" onclick="setAdminOrderStatusFilter('Pending', this)">⏳ Pending</button>
+          <button class="pill" onclick="setAdminOrderStatusFilter('Confirmed', this)">🔵 Confirmed</button>
+          <button class="pill" onclick="setAdminOrderStatusFilter('Completed', this)">✅ Completed</button>
+          <button class="pill" onclick="setAdminOrderStatusFilter('Rejected', this)">❌ Rejected</button>
+        </div>
+      </div>
+
+      <div class="list-container" id="orders-list-container">
+        <div style="text-align:center; padding: 40px; color:#8e8e93;">Loading Orders...</div>
       </div>
     </div>
 
@@ -1338,6 +1472,21 @@
           </thead>
           <tbody id="perm-table-body"></tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 0: SKU ORDER BREAKDOWN (FROM LIVE DEMAND ITEM)      -->
+  <!-- ========================================================= -->
+  <div class="modal-overlay" id="sku-orders-modal">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-header" id="sku-orders-title">Orders for Item</div>
+      <div id="sku-orders-subtitle" class="form-hint" style="margin-top:-8px; margin-bottom:12px;"></div>
+      <div id="sku-orders-list" style="display:flex; flex-direction:column; gap:8px; max-height:58vh; overflow-y:auto;"></div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeSkuOrdersModal()">Close</button>
+        <button class="btn-save" id="btn-view-all-for-sku" onclick="jumpToAllOrdersForSku()">Open in All Orders →</button>
       </div>
     </div>
   </div>
@@ -1600,7 +1749,6 @@
       } catch (e) {}
     }
 
-    // Block direct browser access outside Telegram
     if (!initDataRaw) {
       document.body.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100%;padding:24px;text-align:center;font-family:sans-serif;background:#f5f5f7;color:#1c1c1e;">' +
@@ -1613,7 +1761,6 @@
       throw new Error('Blocked non-Telegram browser');
     }
 
-    // Drop-in replacement for google.script.run via GitHub Pages fetch()
     async function callAdminApi(method, ...args) {
       const response = await fetch(GAS_API_URL, {
         method: 'POST',
@@ -1625,7 +1772,13 @@
           args: args
         })
       });
-      const json = await response.json();
+      const rawText = await response.text();
+      let json;
+      try {
+        json = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error('Invalid server response. Please redeploy Apps Script.');
+      }
       if (!json.ok) {
         throw new Error(json.error || 'Server request failed');
       }
@@ -1674,6 +1827,10 @@
     let allTags = [];
     let allUsers = [];
     let allPermissions = [];
+
+    let allAdminOrders = [];
+    let adminOrderStatusFilter = 'ALL';
+    let activeInspectedSku = '';
 
     let menuStatusFilter = 'ALL';
     let catStatusFilter = 'ALL';
@@ -1837,6 +1994,7 @@
 
     const TAB_TITLES = {
       demand: '📊 Live Demand',
+      orders: '📋 All Orders',
       menu: '🥐 Menu & Stock',
       categories: '🏷️ Categories',
       tags: '🔖 Product Tags',
@@ -1844,15 +2002,26 @@
       permissions: '🛡️ Role Permissions'
     };
 
+    function getLocalTodayIso() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Phnom_Penh',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
+      const y = parts.find(p => p.type === 'year').value;
+      const m = parts.find(p => p.type === 'month').value;
+      const d = parts.find(p => p.type === 'day').value;
+      return y + '-' + m + '-' + d;
+    }
+
     window.onload = function() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      const todayIso = yyyy + '-' + mm + '-' + dd;
+      const todayIso = getLocalTodayIso();
       serverTodayStr = todayIso;
       document.getElementById('demand-start-date').value = todayIso;
       document.getElementById('demand-end-date').value = todayIso;
+      document.getElementById('orders-start-date').value = todayIso;
+      document.getElementById('orders-end-date').value = todayIso;
 
       const cached = readAdminCache();
       if (cached && cached.callerRole) {
@@ -1890,6 +2059,9 @@
       if (activeTab === 'demand') {
         loadDemandDashboard();
         showToast('🔄 Refreshed live demand');
+      } else if (activeTab === 'orders') {
+        loadAdminAllOrders();
+        showToast('🔄 Refreshed orders');
       } else {
         loadDashboard(true);
         showToast('🔄 Syncing latest sheet data...');
@@ -1907,14 +2079,17 @@
 
       document.getElementById('caller-role-badge').innerText = callerRole;
 
+      const canViewDemand = canRoleDo('view_demand');
       const demandNavBtn = document.getElementById('nav-btn-demand');
+      const ordersNavBtn = document.getElementById('nav-btn-orders');
       const menuNavBtn = document.getElementById('nav-btn-menu');
       const catNavBtn = document.getElementById('nav-btn-categories');
       const tagNavBtn = document.getElementById('nav-btn-tags');
       const usersNavBtn = document.getElementById('nav-btn-users');
       const permNavBtn = document.getElementById('nav-btn-permissions');
 
-      demandNavBtn.style.display = canRoleDo('view_demand') ? 'flex' : 'none';
+      demandNavBtn.style.display = canViewDemand ? 'flex' : 'none';
+      ordersNavBtn.style.display = (canViewDemand || callerRole === 'Admin') ? 'flex' : 'none';
       menuNavBtn.style.display = canRoleDo('manage_menu') ? 'flex' : 'none';
       catNavBtn.style.display = canRoleDo('manage_categories') ? 'flex' : 'none';
       tagNavBtn.style.display = canRoleDo('manage_tags') ? 'flex' : 'none';
@@ -1922,7 +2097,8 @@
       permNavBtn.style.display = (callerRole === 'Admin') ? 'flex' : 'none';
 
       const allowedTabOrder = [
-        { tab: 'demand', allowed: canRoleDo('view_demand') },
+        { tab: 'demand', allowed: canViewDemand },
+        { tab: 'orders', allowed: canViewDemand || callerRole === 'Admin' },
         { tab: 'menu', allowed: canRoleDo('manage_menu') },
         { tab: 'categories', allowed: canRoleDo('manage_categories') },
         { tab: 'tags', allowed: canRoleDo('manage_tags') },
@@ -1985,6 +2161,7 @@
       closeSidebar();
 
       document.getElementById('nav-btn-demand').classList.toggle('active', tab === 'demand');
+      document.getElementById('nav-btn-orders').classList.toggle('active', tab === 'orders');
       document.getElementById('nav-btn-menu').classList.toggle('active', tab === 'menu');
       document.getElementById('nav-btn-categories').classList.toggle('active', tab === 'categories');
       document.getElementById('nav-btn-tags').classList.toggle('active', tab === 'tags');
@@ -1994,6 +2171,7 @@
       document.getElementById('topbar-view-title').innerText = TAB_TITLES[tab] || 'Bayon Admin';
 
       document.getElementById('view-demand').style.display = (tab === 'demand') ? 'flex' : 'none';
+      document.getElementById('view-orders').style.display = (tab === 'orders') ? 'flex' : 'none';
       document.getElementById('view-menu').style.display = (tab === 'menu') ? 'flex' : 'none';
       document.getElementById('view-categories').style.display = (tab === 'categories') ? 'flex' : 'none';
       document.getElementById('view-tags').style.display = (tab === 'tags') ? 'flex' : 'none';
@@ -2003,12 +2181,14 @@
 
       if (tab === 'demand' && !demandData) {
         loadDemandDashboard();
+      } else if (tab === 'orders') {
+        loadAdminAllOrders();
       }
     }
 
     function updateHeaderButton() {
       const btn = document.getElementById('header-add-btn');
-      if (activeTab === 'demand' || activeTab === 'permissions') {
+      if (activeTab === 'demand' || activeTab === 'orders' || activeTab === 'permissions') {
         btn.style.display = 'none';
       } else if (activeTab === 'menu' && canRoleDo('manage_menu')) {
         btn.style.display = 'inline-block';
@@ -2032,6 +2212,213 @@
       else if (activeTab === 'categories' && canRoleDo('manage_categories')) openCatModal();
       else if (activeTab === 'tags' && canRoleDo('manage_tags')) openTagModal();
       else if (activeTab === 'users' && canRoleDo('manage_users')) openUserModal();
+    }
+
+    // ---------------------------------------------------------
+    // DATE RANGE HELPER FOR DEMAND -> ORDERS JUMP
+    // ---------------------------------------------------------
+    function resolveDemandDateRange() {
+      const todayStr = serverTodayStr || getLocalTodayIso();
+      const [y, m, d] = todayStr.split('-').map(Number);
+      const baseDate = new Date(Date.UTC(y, m - 1, d));
+
+      const fmt = (dt) => dt.toISOString().slice(0, 10);
+
+      if (demandPeriod === 'today') {
+        return { start: todayStr, end: todayStr };
+      } else if (demandPeriod === 'yesterday') {
+        const yest = new Date(baseDate.getTime() - 86400000);
+        const ys = fmt(yest);
+        return { start: ys, end: ys };
+      } else if (demandPeriod === 'week') {
+        const start = new Date(baseDate.getTime() - 6 * 86400000);
+        return { start: fmt(start), end: todayStr };
+      } else if (demandPeriod === 'month') {
+        const start = new Date(Date.UTC(y, m - 1, 1));
+        return { start: fmt(start), end: todayStr };
+      } else if (demandPeriod === 'lastmonth') {
+        const start = new Date(Date.UTC(y, m - 2, 1));
+        const end = new Date(Date.UTC(y, m - 1, 0));
+        return { start: fmt(start), end: fmt(end) };
+      } else if (demandPeriod === 'custom') {
+        return {
+          start: demandCustomStart || document.getElementById('demand-start-date').value || todayStr,
+          end: demandCustomEnd || document.getElementById('demand-end-date').value || todayStr
+        };
+      }
+      return { start: todayStr, end: todayStr };
+    }
+
+    function openAllOrdersFromDemand() {
+      const range = resolveDemandDateRange();
+      document.getElementById('orders-start-date').value = range.start;
+      document.getElementById('orders-end-date').value = range.end;
+      document.getElementById('orders-search').value = '';
+      adminOrderStatusFilter = 'ALL';
+      document.querySelectorAll('#orders-status-pills .pill').forEach((p, i) => p.classList.toggle('active', i === 0));
+      switchTab('orders');
+    }
+
+    // ---------------------------------------------------------
+    // TAB 0B: ALL ORDERS INSPECTOR & SKU BREAKDOWN MODAL
+    // ---------------------------------------------------------
+    function setAdminOrderStatusFilter(status, btnEl) {
+      adminOrderStatusFilter = status;
+      document.querySelectorAll('#orders-status-pills .pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderAdminOrdersList();
+    }
+
+    function clearAdminOrderFilters() {
+      document.getElementById('orders-start-date').value = '';
+      document.getElementById('orders-end-date').value = '';
+      document.getElementById('orders-search').value = '';
+      adminOrderStatusFilter = 'ALL';
+      document.querySelectorAll('#orders-status-pills .pill').forEach((p, i) => p.classList.toggle('active', i === 0));
+      loadAdminAllOrders();
+    }
+
+    async function loadAdminAllOrders() {
+      const container = document.getElementById('orders-list-container');
+      container.innerHTML = '<div style="text-align:center; padding: 40px; color:#8e8e93;">Loading orders...</div>';
+
+      const sDate = document.getElementById('orders-start-date').value || '';
+      const eDate = document.getElementById('orders-end-date').value || '';
+
+      try {
+        const orders = await callAdminApi('getAdminAllOrders', sDate, eDate, 'ALL');
+        allAdminOrders = Array.isArray(orders) ? orders : [];
+        updateAdminOrderKpis();
+        renderAdminOrdersList();
+      } catch (err) {
+        container.innerHTML = '<div style="text-align:center; padding: 32px; color:#dc2626; font-weight:600;">⚠️ ' + escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    function updateAdminOrderKpis() {
+      document.getElementById('kpi-ord-total').innerText = allAdminOrders.length;
+      document.getElementById('kpi-ord-confirmed').innerText = allAdminOrders.filter(o => o.status === 'Confirmed').length;
+      document.getElementById('kpi-ord-completed').innerText = allAdminOrders.filter(o => o.status === 'Completed').length;
+      document.getElementById('kpi-ord-pending').innerText = allAdminOrders.filter(o => o.status === 'Pending').length;
+    }
+
+    function renderAdminOrdersList() {
+      const container = document.getElementById('orders-list-container');
+      const query = document.getElementById('orders-search').value.trim().toLowerCase();
+
+      const filtered = allAdminOrders.filter(ord => {
+        if (adminOrderStatusFilter !== 'ALL' && ord.status !== adminOrderStatusFilter) return false;
+        if (query) {
+          const matchId = ord.orderId.toLowerCase().includes(query);
+          const matchCust = ord.customerName.toLowerCase().includes(query);
+          const matchUser = (ord.registeredUser || '').toLowerCase().includes(query);
+          const matchItem = ord.items.some(it =>
+            it.code.toLowerCase().includes(query) || it.desc.toLowerCase().includes(query)
+          );
+          if (!matchId && !matchCust && !matchUser && !matchItem) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding: 40px; color:#8e8e93;">No matching orders found.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(ord => {
+        const totalUnits = ord.items.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+        const itemsHtml = ord.items.length > 0
+          ? ord.items.map(it => {
+              const isMatch = query && (it.code.toLowerCase().includes(query) || it.desc.toLowerCase().includes(query));
+              return '<div class="order-item-line ' + (isMatch ? 'highlighted' : '') + '">' +
+                '<span>' + escapeHtml(it.desc) + ' <span style="color:#8e8e93; font-size:11px;">(' + escapeHtml(it.code) + ')</span></span>' +
+                '<strong>' + it.qty + 'x</strong>' +
+              '</div>';
+            }).join('')
+          : '<div style="color:#8e8e93; font-size:12px;">No line items recorded</div>';
+
+        return '<div class="order-card">' +
+          '<div class="order-card-head">' +
+            '<span class="order-card-id">' + escapeHtml(ord.orderId) + '</span>' +
+            '<span class="order-status-pill ' + escapeHtml(ord.status) + '">' + escapeHtml(ord.status) + '</span>' +
+          '</div>' +
+          '<div class="order-card-meta">' +
+            '<span class="badge">👤 ' + escapeHtml(ord.customerName) + '</span>' +
+            '<span class="badge">📱 ' + escapeHtml(ord.registeredUser || 'N/A') + '</span>' +
+            '<span>📅 ' + escapeHtml(ord.displayTime) + ' · 📦 ' + totalUnits + ' pcs</span>' +
+          '</div>' +
+          '<div class="order-items-box">' + itemsHtml + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function inspectDemandItemOrders(code, desc) {
+      activeInspectedSku = code;
+      const modal = document.getElementById('sku-orders-modal');
+      const titleEl = document.getElementById('sku-orders-title');
+      const subEl = document.getElementById('sku-orders-subtitle');
+      const listEl = document.getElementById('sku-orders-list');
+
+      const range = resolveDemandDateRange();
+      titleEl.innerText = '📦 ' + desc + ' (' + code + ')';
+      subEl.innerText = '📅 Period: ' + range.start + (range.start !== range.end ? (' → ' + range.end) : '');
+      listEl.innerHTML = '<div style="text-align:center; padding: 28px; color:#8e8e93;">Loading orders for ' + escapeHtml(code) + '...</div>';
+      modal.style.display = 'flex';
+
+      try {
+        const orders = await callAdminApi('getAdminAllOrders', range.start, range.end, 'ALL');
+        const matching = (Array.isArray(orders) ? orders : [])
+          .filter(ord => ord.status !== 'Rejected')
+          .map(ord => {
+            const skuQty = ord.items
+              .filter(it => it.code.toLowerCase() === code.toLowerCase())
+              .reduce((s, it) => s + (Number(it.qty) || 0), 0);
+            return { ...ord, skuQty };
+          })
+          .filter(ord => ord.skuQty > 0);
+
+        if (matching.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center; padding: 24px; color:#8e8e93;">No valid orders found for this item in the selected period.</div>';
+          return;
+        }
+
+        const totalSkuUnits = matching.reduce((s, o) => s + o.skuQty, 0);
+        subEl.innerText = '📅 ' + range.start + (range.start !== range.end ? (' → ' + range.end) : '') +
+                          ' · ' + matching.length + ' order(s) · ' + totalSkuUnits + ' total pcs';
+
+        listEl.innerHTML = matching.map(ord =>
+          '<div class="order-card" style="padding:9px 11px;">' +
+            '<div class="order-card-head">' +
+              '<span class="order-card-id">' + escapeHtml(ord.orderId) + '</span>' +
+              '<span style="font-size:14px; font-weight:700; color:#16a34a;">' + ord.skuQty + 'x</span>' +
+            '</div>' +
+            '<div class="order-card-meta">' +
+              '<span class="badge">👤 ' + escapeHtml(ord.customerName) + '</span>' +
+              '<span class="badge">📱 ' + escapeHtml(ord.registeredUser || 'N/A') + '</span>' +
+              '<span class="order-status-pill ' + escapeHtml(ord.status) + '">' + escapeHtml(ord.status) + '</span>' +
+              '<span>🕒 ' + escapeHtml(ord.displayTime) + '</span>' +
+            '</div>' +
+          '</div>'
+        ).join('');
+      } catch (err) {
+        listEl.innerHTML = '<div style="text-align:center; padding: 24px; color:#dc2626;">⚠️ ' + escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    function closeSkuOrdersModal() {
+      document.getElementById('sku-orders-modal').style.display = 'none';
+    }
+
+    function jumpToAllOrdersForSku() {
+      const code = activeInspectedSku;
+      closeSkuOrdersModal();
+      const range = resolveDemandDateRange();
+      document.getElementById('orders-start-date').value = range.start;
+      document.getElementById('orders-end-date').value = range.end;
+      document.getElementById('orders-search').value = code;
+      adminOrderStatusFilter = 'ALL';
+      document.querySelectorAll('#orders-status-pills .pill').forEach((p, i) => p.classList.toggle('active', i === 0));
+      switchTab('orders');
     }
 
     // ---------------------------------------------------------
@@ -2082,7 +2469,7 @@
         document.getElementById('kpi-dem-units').innerText = res.totalUnits;
         document.getElementById('kpi-dem-active').innerText = res.orderedItems.length;
         document.getElementById('kpi-dem-zero').innerText = res.zeroOrderItems.length;
-        document.getElementById('demand-period-label').innerText = '📅 ' + res.periodLabel;
+        document.getElementById('demand-period-label').innerText = '📅 ' + res.periodLabel + ' · Tap item to view orders';
         document.getElementById('demand-updated-at').innerText = 'Updated ' + res.updatedAt;
         renderDemandSplit();
       } catch (err) {
@@ -2120,8 +2507,10 @@
           const rankBadge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : ('#' + String(rank).padStart(2, '0'));
           const barPct = Math.max(4, Math.round((item.qty / maxQty) * 100));
           const avgPart = demandData.daySpan > 1 ? (' · ' + item.dailyAvg + '/day') : '';
+          const safeCode = item.code.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const safeDesc = item.desc.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
-          return '<div class="demand-row ' + (isMedal ? 'top-rank' : '') + '">' +
+          return '<div class="demand-row ' + (isMedal ? 'top-rank' : '') + '" onclick="inspectDemandItemOrders(\'' + safeCode + '\', \'' + safeDesc + '\')">' +
             '<div class="demand-row-top">' +
               '<div class="demand-rank-name">' +
                 '<span class="rank-tag ' + (isMedal ? 'medal' : '') + '">' + rankBadge + '</span>' +
@@ -2130,7 +2519,7 @@
                   '<div class="card-meta" style="margin-top:3px;">' +
                     '<span class="badge">' + escapeHtml(item.code) + '</span>' +
                     '<span class="badge">' + escapeHtml(item.category) + '</span>' +
-                    '<span>' + item.orderCount + ' order(s)</span>' +
+                    '<span style="color:#2563eb; font-weight:600;">' + item.orderCount + ' order(s) ↗</span>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
