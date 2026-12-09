@@ -721,17 +721,18 @@
     .zero-row.is-out { background: #fffbeb; border-color: #fde68a; }
 
     /* ========================================================= */
-    /* ALL ORDERS CARDS (ADMIN VIEW)                             */
+    /* ALL ORDERS CARDS (LARGE FONT + EQUAL 5-LINE HEIGHT)       */
     /* ========================================================= */
     .order-card {
       background: #ffffff;
       border: 1px solid #e5e5ea;
-      border-radius: 13px;
-      padding: 11px 13px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+      border-radius: 14px;
+      padding: 13px 15px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.035);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
+      height: 100%;
     }
 
     .order-card-head {
@@ -742,15 +743,16 @@
     }
 
     .order-card-id {
-      font-size: 14.5px;
+      font-size: 16.5px;
       font-weight: 700;
       color: #1c1c1e;
+      letter-spacing: -0.01em;
     }
 
     .order-status-pill {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
     }
 
@@ -762,44 +764,96 @@
     .order-card-meta {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
-      font-size: 11.5px;
-      color: #636366;
+      font-size: 12.5px;
+      color: #48484a;
+    }
+
+    .order-card-meta .badge {
+      font-size: 12.5px;
+      padding: 3px 8px;
     }
 
     .order-items-box {
       background: #f9f9fb;
       border: 1px solid #efeff4;
-      border-radius: 9px;
-      padding: 7px 10px;
+      border-radius: 10px;
+      padding: 9px 12px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: 12.5px;
+      justify-content: flex-start;
+      min-height: 184px; /* Uniform 5-line item area height for 14.5px text */
+      flex: 1;
+      font-size: 14.5px;
+      margin-top: auto;
     }
 
     .order-item-line {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      min-height: 33px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #e5e5ea;
+      line-height: 1.35;
+    }
+
+    .order-item-line:last-of-type {
+      border-bottom: none;
+    }
+
+    .order-item-line .item-code-sub {
+      color: #636366;
+      font-size: 12.5px;
+    }
+
+    .order-item-line strong {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1c1c1e;
+      flex-shrink: 0;
     }
 
     .order-item-line.highlighted {
       background: #fef3c7;
-      padding: 2px 6px;
-      border-radius: 5px;
+      padding: 4px 7px;
+      border-radius: 6px;
       font-weight: 700;
     }
 
+    .order-expand-btn {
+      margin-top: auto;
+      padding: 7px 10px;
+      width: 100%;
+      border: 1px dashed #c7c7cc;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #1c1c1e;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .order-expand-btn:hover {
+      background: #f2f2f7;
+      border-color: #8e8e93;
+    }
+
     /* ========================================================= */
-    /* CARDS LIST (MENU, CATEGORIES, TAGS, USERS)                */
+    /* CARDS LIST (MENU, CATEGORIES, TAGS, USERS, ORDERS)        */
     /* ========================================================= */
     .list-container {
       padding: 0 12px 28px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
 
     @media (min-width: 860px) {
@@ -833,8 +887,9 @@
       .search-input { max-width: 320px; }
       .list-container {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
         align-content: start;
+        align-items: stretch;
       }
     }
 
@@ -1185,9 +1240,9 @@
     <!-- ========================================================= -->
     <div id="view-demand" class="view-scroll-body">
       <div class="kpi-bar">
-        <div class="kpi-card clickable" onclick="openAllOrdersFromDemand()" title="Tap to view all orders for this period">
+        <div class="kpi-card clickable" id="kpi-demand-orders-card" onclick="openAllOrdersFromDemand()" title="Tap to view all orders for this period">
           <div class="kpi-val blue" id="kpi-dem-orders">-</div>
-          <div class="kpi-label">Valid Orders ↗</div>
+          <div class="kpi-label" id="kpi-dem-orders-label">Valid Orders ↗</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val green" id="kpi-dem-units">-</div>
@@ -1831,6 +1886,7 @@
     let allAdminOrders = [];
     let adminOrderStatusFilter = 'ALL';
     let activeInspectedSku = '';
+    const expandedOrderIds = new Set();
 
     let menuStatusFilter = 'ALL';
     let catStatusFilter = 'ALL';
@@ -2080,6 +2136,7 @@
       document.getElementById('caller-role-badge').innerText = callerRole;
 
       const canViewDemand = canRoleDo('view_demand');
+      const canViewOrders = canRoleDo('view_orders');
       const demandNavBtn = document.getElementById('nav-btn-demand');
       const ordersNavBtn = document.getElementById('nav-btn-orders');
       const menuNavBtn = document.getElementById('nav-btn-menu');
@@ -2089,16 +2146,26 @@
       const permNavBtn = document.getElementById('nav-btn-permissions');
 
       demandNavBtn.style.display = canViewDemand ? 'flex' : 'none';
-      ordersNavBtn.style.display = (canViewDemand || callerRole === 'Admin') ? 'flex' : 'none';
+      ordersNavBtn.style.display = canViewOrders ? 'flex' : 'none';
       menuNavBtn.style.display = canRoleDo('manage_menu') ? 'flex' : 'none';
       catNavBtn.style.display = canRoleDo('manage_categories') ? 'flex' : 'none';
       tagNavBtn.style.display = canRoleDo('manage_tags') ? 'flex' : 'none';
       usersNavBtn.style.display = canRoleDo('view_users') ? 'flex' : 'none';
       permNavBtn.style.display = (callerRole === 'Admin') ? 'flex' : 'none';
 
+      const validOrdersCard = document.getElementById('kpi-demand-orders-card');
+      const validOrdersLabel = document.getElementById('kpi-dem-orders-label');
+      if (validOrdersCard) {
+        validOrdersCard.classList.toggle('clickable', canViewOrders);
+        validOrdersCard.style.cursor = canViewOrders ? 'pointer' : 'default';
+      }
+      if (validOrdersLabel) {
+        validOrdersLabel.innerText = canViewOrders ? 'Valid Orders ↗' : 'Valid Orders';
+      }
+
       const allowedTabOrder = [
         { tab: 'demand', allowed: canViewDemand },
-        { tab: 'orders', allowed: canViewDemand || callerRole === 'Admin' },
+        { tab: 'orders', allowed: canViewOrders },
         { tab: 'menu', allowed: canRoleDo('manage_menu') },
         { tab: 'categories', allowed: canRoleDo('manage_categories') },
         { tab: 'tags', allowed: canRoleDo('manage_tags') },
@@ -2250,6 +2317,10 @@
     }
 
     function openAllOrdersFromDemand() {
+      if (!canRoleDo('view_orders')) {
+        showToast('⛔ You do not have permission to view order details');
+        return;
+      }
       const range = resolveDemandDateRange();
       document.getElementById('orders-start-date').value = range.start;
       document.getElementById('orders-end-date').value = range.end;
@@ -2260,8 +2331,17 @@
     }
 
     // ---------------------------------------------------------
-    // TAB 0B: ALL ORDERS INSPECTOR & SKU BREAKDOWN MODAL
+    // TAB 0B: ALL ORDERS INSPECTOR (LARGE FONT + 5-LINE CARD)
     // ---------------------------------------------------------
+    function toggleOrderCardItems(orderId) {
+      if (expandedOrderIds.has(orderId)) {
+        expandedOrderIds.delete(orderId);
+      } else {
+        expandedOrderIds.add(orderId);
+      }
+      renderAdminOrdersList();
+    }
+
     function setAdminOrderStatusFilter(status, btnEl) {
       adminOrderStatusFilter = status;
       document.querySelectorAll('#orders-status-pills .pill').forEach(p => p.classList.remove('active'));
@@ -2274,6 +2354,7 @@
       document.getElementById('orders-end-date').value = '';
       document.getElementById('orders-search').value = '';
       adminOrderStatusFilter = 'ALL';
+      expandedOrderIds.clear();
       document.querySelectorAll('#orders-status-pills .pill').forEach((p, i) => p.classList.toggle('active', i === 0));
       loadAdminAllOrders();
     }
@@ -2325,17 +2406,38 @@
         return;
       }
 
+      const MAX_DEFAULT_LINES = 5;
+
       container.innerHTML = filtered.map(ord => {
-        const totalUnits = ord.items.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
-        const itemsHtml = ord.items.length > 0
-          ? ord.items.map(it => {
+        const items = ord.items || [];
+        const totalUnits = items.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+        const isExpanded = expandedOrderIds.has(ord.orderId);
+        const hasOverflow = items.length > MAX_DEFAULT_LINES;
+        const hasHiddenSearchMatch = query && hasOverflow && items.slice(MAX_DEFAULT_LINES).some(it =>
+          it.code.toLowerCase().includes(query) || it.desc.toLowerCase().includes(query)
+        );
+        const showAll = isExpanded || Boolean(hasHiddenSearchMatch);
+        const visibleItems = (hasOverflow && !showAll) ? items.slice(0, MAX_DEFAULT_LINES) : items;
+        const hiddenCount = items.length - MAX_DEFAULT_LINES;
+
+        const itemsHtml = visibleItems.length > 0
+          ? visibleItems.map(it => {
               const isMatch = query && (it.code.toLowerCase().includes(query) || it.desc.toLowerCase().includes(query));
               return '<div class="order-item-line ' + (isMatch ? 'highlighted' : '') + '">' +
-                '<span>' + escapeHtml(it.desc) + ' <span style="color:#8e8e93; font-size:11px;">(' + escapeHtml(it.code) + ')</span></span>' +
+                '<span>' + escapeHtml(it.desc) + ' <span class="item-code-sub">(' + escapeHtml(it.code) + ')</span></span>' +
                 '<strong>' + it.qty + 'x</strong>' +
               '</div>';
             }).join('')
-          : '<div style="color:#8e8e93; font-size:12px;">No line items recorded</div>';
+          : '<div style="color:#8e8e93; font-size:13.5px; padding:4px 0;">No line items recorded</div>';
+
+        const safeOrderId = ord.orderId.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const expandBtnHtml = hasOverflow
+          ? '<button type="button" class="order-expand-btn" onclick="toggleOrderCardItems(\'' + safeOrderId + '\')">' +
+              (showAll
+                ? 'Show less ▲'
+                : ('Show ' + hiddenCount + ' more item' + (hiddenCount > 1 ? 's' : '') + ' ▼')) +
+            '</button>'
+          : '';
 
         return '<div class="order-card">' +
           '<div class="order-card-head">' +
@@ -2347,12 +2449,19 @@
             '<span class="badge">📱 ' + escapeHtml(ord.registeredUser || 'N/A') + '</span>' +
             '<span>📅 ' + escapeHtml(ord.displayTime) + ' · 📦 ' + totalUnits + ' pcs</span>' +
           '</div>' +
-          '<div class="order-items-box">' + itemsHtml + '</div>' +
+          '<div class="order-items-box">' +
+            itemsHtml +
+            expandBtnHtml +
+          '</div>' +
         '</div>';
       }).join('');
     }
 
     async function inspectDemandItemOrders(code, desc) {
+      if (!canRoleDo('view_orders')) {
+        showToast('⛔ You do not have permission to inspect individual orders');
+        return;
+      }
       activeInspectedSku = code;
       const modal = document.getElementById('sku-orders-modal');
       const titleEl = document.getElementById('sku-orders-title');
@@ -2387,10 +2496,10 @@
                           ' · ' + matching.length + ' order(s) · ' + totalSkuUnits + ' total pcs';
 
         listEl.innerHTML = matching.map(ord =>
-          '<div class="order-card" style="padding:9px 11px;">' +
+          '<div class="order-card" style="padding:10px 12px; height:auto;">' +
             '<div class="order-card-head">' +
               '<span class="order-card-id">' + escapeHtml(ord.orderId) + '</span>' +
-              '<span style="font-size:14px; font-weight:700; color:#16a34a;">' + ord.skuQty + 'x</span>' +
+              '<span style="font-size:15.5px; font-weight:700; color:#16a34a;">' + ord.skuQty + 'x</span>' +
             '</div>' +
             '<div class="order-card-meta">' +
               '<span class="badge">👤 ' + escapeHtml(ord.customerName) + '</span>' +
