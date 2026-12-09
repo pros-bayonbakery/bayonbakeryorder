@@ -567,6 +567,106 @@
     }
 
     /* ========================================================= */
+    /* BULK CONFIRM CONTROLS & FLOATING ACTION BAR               */
+    /* ========================================================= */
+    .bulk-toolbar {
+      margin: 0 12px 8px;
+      padding: 8px 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bulk-toolbar-info {
+      font-size: 12px;
+      font-weight: 700;
+      color: #92400e;
+    }
+
+    .bulk-toolbar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-bulk-select {
+      background: #1c1c1e;
+      color: #f5c542;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-bulk-clear {
+      background: #ffffff;
+      color: #636366;
+      border: 1px solid #d1d1d6;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .order-bulk-check {
+      width: 20px;
+      height: 20px;
+      accent-color: #16a34a;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .order-card.bulk-selected {
+      border: 2px solid #22c55e;
+      background: #f0fdf4;
+    }
+
+    .bulk-floating-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c1c1e;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 14px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 85;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      max-width: calc(100vw - 24px);
+    }
+
+    .bulk-floating-bar.visible {
+      display: flex;
+    }
+
+    .btn-bulk-confirm-exec {
+      background: #22c55e;
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-bulk-confirm-exec:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* ========================================================= */
     /* DEMAND SPLIT DASHBOARD                                    */
     /* ========================================================= */
     .demand-meta-strip {
@@ -742,6 +842,12 @@
       gap: 8px;
     }
 
+    .order-card-id-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .order-card-id {
       font-size: 16.5px;
       font-weight: 700;
@@ -783,7 +889,7 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      min-height: 184px; /* Uniform 5-line item area height for 14.5px text */
+      min-height: 184px;
       flex: 1;
       font-size: 14.5px;
       margin-top: auto;
@@ -850,7 +956,7 @@
     /* CARDS LIST (MENU, CATEGORIES, TAGS, USERS, ORDERS)        */
     /* ========================================================= */
     .list-container {
-      padding: 0 12px 28px;
+      padding: 0 12px 76px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1004,6 +1110,7 @@
     .pill-select.yes { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
     .pill-select.out { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
     .pill-select.no  { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    .pill-select.neutral { background: #f2f2f7; color: #636366; border: 1px solid #d1d1d6; }
 
     .pill-select.role-Admin      { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     .pill-select.role-Manager    { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
@@ -1311,7 +1418,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- TAB 0B: ALL ORDERS INSPECTOR                              -->
+    <!-- TAB 0B: ALL ORDERS INSPECTOR (WITH PER-USER BULK CONFIRM) -->
     <!-- ========================================================= -->
     <div id="view-orders" class="view-scroll-body" style="display:none;">
       <div class="kpi-bar">
@@ -1356,8 +1463,23 @@
         </div>
       </div>
 
+      <!-- BULK CONFIRM TOOLBAR (ONLY VISIBLE IF USER HAS canBulkConfirm) -->
+      <div id="bulk-confirm-toolbar" class="bulk-toolbar" style="display:none;">
+        <span class="bulk-toolbar-info" id="bulk-toolbar-status">⚡ Bulk Confirm Enabled</span>
+        <div class="bulk-toolbar-actions">
+          <button type="button" class="btn-bulk-select" onclick="selectAllVisiblePending()">Select All Pending</button>
+          <button type="button" class="btn-bulk-clear" onclick="clearBulkSelection()">Clear</button>
+        </div>
+      </div>
+
       <div class="list-container" id="orders-list-container">
         <div style="text-align:center; padding: 40px; color:#8e8e93;">Loading Orders...</div>
+      </div>
+
+      <!-- STICKY FLOATING CONFIRM BUTTON -->
+      <div id="bulk-floating-bar" class="bulk-floating-bar">
+        <span id="bulk-selected-count" style="font-size:13px; font-weight:700;">0 selected</span>
+        <button type="button" id="btn-bulk-confirm-exec" class="btn-bulk-confirm-exec" onclick="executeBulkConfirm()">✅ Confirm Selected</button>
       </div>
     </div>
 
@@ -1468,7 +1590,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- TAB 3: USERS & 4-TIER ROLES                               -->
+    <!-- TAB 3: USERS & 4-TIER ROLES + PER-USER BULK CONFIRM       -->
     <!-- ========================================================= -->
     <div id="view-users" class="view-scroll-body" style="display:none;">
       <div class="kpi-bar">
@@ -1494,6 +1616,7 @@
         <input type="text" id="user-search" class="search-input" placeholder="🔍 Search User Name or Telegram ID..." oninput="renderUserList()" />
         <div class="filter-pills" id="user-filter-pills">
           <button class="pill active" onclick="setUserFilter('ALL', this)">All Users</button>
+          <button class="pill" onclick="setUserFilter('BulkConfirm', this)">⚡ Can Bulk Confirm</button>
           <button class="pill" onclick="setUserFilter('Active', this)">✅ Active</button>
           <button class="pill" onclick="setUserFilter('Disabled', this)">⛔ Disabled</button>
           <button class="pill" onclick="setUserFilter('Admin', this)">🔴 Admin</button>
@@ -1741,7 +1864,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 3: ADD / EDIT USER & ROLE                           -->
+  <!-- MODAL 3: ADD / EDIT USER, ROLE & BULK CONFIRM PERMISSION  -->
   <!-- ========================================================= -->
   <div class="modal-overlay" id="user-modal">
     <div class="modal-box">
@@ -1768,12 +1891,25 @@
         </select>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">Account Access Status *</label>
-        <select id="field-user-status" class="form-control">
-          <option value="Active">✅ Active (Allowed to access bot)</option>
-          <option value="Disabled">⛔ Disabled (Temporarily blocked)</option>
-        </select>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Account Status *</label>
+          <select id="field-user-status" class="form-control">
+            <option value="Active">✅ Active</option>
+            <option value="Disabled">⛔ Disabled</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Bulk Confirm Orders *</label>
+          <select id="field-user-bulk" class="form-control">
+            <option value="No">🚫 No (Not Allowed)</option>
+            <option value="Yes">⚡ Yes (Allowed)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-hint" style="margin-top:-6px; margin-bottom:12px;">
+        Grants this specific user permission to select and bulk-confirm Pending orders. (Admins always have access.)
       </div>
 
       <div class="modal-footer">
@@ -1840,7 +1976,7 @@
       return json.result;
     }
 
-    const ADMIN_CACHE_KEY = 'bayon_admin_dash_v5_' + (callerChatId || 'default');
+    const ADMIN_CACHE_KEY = 'bayon_admin_dash_v6_' + (callerChatId || 'default');
 
     function readAdminCache() {
       try {
@@ -1855,6 +1991,7 @@
         localStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify({
           ts: Date.now(),
           callerRole: callerRole,
+          canBulkConfirm: canBulkConfirmOrders,
           todayStr: serverTodayStr,
           menuItems: allMenuItems,
           categories: allCategories,
@@ -1875,6 +2012,7 @@
     }
 
     let callerRole = '';
+    let canBulkConfirmOrders = false;
     let serverTodayStr = '';
     let activeTab = 'demand';
     let allMenuItems = [];
@@ -1887,6 +2025,7 @@
     let adminOrderStatusFilter = 'ALL';
     let activeInspectedSku = '';
     const expandedOrderIds = new Set();
+    const selectedBulkOrderIds = new Set();
 
     let menuStatusFilter = 'ALL';
     let catStatusFilter = 'ALL';
@@ -2133,10 +2272,18 @@
       allUsers = data.users || [];
       allPermissions = data.permissions || [];
 
-      document.getElementById('caller-role-badge').innerText = callerRole;
+      // Determine per-user Bulk Confirm permission (Admin always allowed, or explicit Yes on user row)
+      const meRecord = allUsers.find(u => u.chatId === callerChatId);
+      const explicitFlag = data.canBulkConfirm !== undefined
+        ? Boolean(data.canBulkConfirm)
+        : (meRecord ? normalizeStatus(meRecord.canBulkConfirm) === 'yes' : false);
+      canBulkConfirmOrders = (callerRole === 'Admin') || explicitFlag;
+
+      document.getElementById('caller-role-badge').innerText =
+        callerRole + (canBulkConfirmOrders && callerRole !== 'Admin' ? ' · ⚡Bulk' : '');
 
       const canViewDemand = canRoleDo('view_demand');
-      const canViewOrders = canRoleDo('view_orders');
+      const canViewOrders = canRoleDo('view_orders') || canBulkConfirmOrders;
       const demandNavBtn = document.getElementById('nav-btn-demand');
       const ordersNavBtn = document.getElementById('nav-btn-orders');
       const menuNavBtn = document.getElementById('nav-btn-menu');
@@ -2152,6 +2299,12 @@
       tagNavBtn.style.display = canRoleDo('manage_tags') ? 'flex' : 'none';
       usersNavBtn.style.display = canRoleDo('view_users') ? 'flex' : 'none';
       permNavBtn.style.display = (callerRole === 'Admin') ? 'flex' : 'none';
+
+      // Show/Hide Bulk Confirm Toolbar
+      const bulkToolbar = document.getElementById('bulk-confirm-toolbar');
+      if (bulkToolbar) {
+        bulkToolbar.style.display = canBulkConfirmOrders ? 'flex' : 'none';
+      }
 
       const validOrdersCard = document.getElementById('kpi-demand-orders-card');
       const validOrdersLabel = document.getElementById('kpi-dem-orders-label');
@@ -2192,6 +2345,9 @@
       }
       if (callerRole === 'Admin') {
         renderPermissionsMatrix();
+      }
+      if (activeTab === 'orders') {
+        renderAdminOrdersList();
       }
 
       if (!isFromCache) {
@@ -2245,6 +2401,7 @@
       document.getElementById('view-users').style.display = (tab === 'users') ? 'flex' : 'none';
       document.getElementById('view-permissions').style.display = (tab === 'permissions') ? 'flex' : 'none';
       updateHeaderButton();
+      updateBulkFloatingBar();
 
       if (tab === 'demand' && !demandData) {
         loadDemandDashboard();
@@ -2317,7 +2474,7 @@
     }
 
     function openAllOrdersFromDemand() {
-      if (!canRoleDo('view_orders')) {
+      if (!canRoleDo('view_orders') && !canBulkConfirmOrders) {
         showToast('⛔ You do not have permission to view order details');
         return;
       }
@@ -2331,8 +2488,76 @@
     }
 
     // ---------------------------------------------------------
-    // TAB 0B: ALL ORDERS INSPECTOR (LARGE FONT + 5-LINE CARD)
+    // TAB 0B: ALL ORDERS INSPECTOR + BULK CONFIRM LOGIC
     // ---------------------------------------------------------
+    function toggleBulkOrderSelection(orderId, checked) {
+      if (!canBulkConfirmOrders) return;
+      if (checked) {
+        selectedBulkOrderIds.add(orderId);
+      } else {
+        selectedBulkOrderIds.delete(orderId);
+      }
+      renderAdminOrdersList();
+    }
+
+    function selectAllVisiblePending() {
+      if (!canBulkConfirmOrders) return;
+      const filtered = getFilteredAdminOrders();
+      filtered.forEach(ord => {
+        if (ord.status === 'Pending') {
+          selectedBulkOrderIds.add(ord.orderId);
+        }
+      });
+      renderAdminOrdersList();
+    }
+
+    function clearBulkSelection() {
+      selectedBulkOrderIds.clear();
+      renderAdminOrdersList();
+    }
+
+    function updateBulkFloatingBar() {
+      const bar = document.getElementById('bulk-floating-bar');
+      const countEl = document.getElementById('bulk-selected-count');
+      if (!bar || !countEl) return;
+
+      if (activeTab === 'orders' && canBulkConfirmOrders && selectedBulkOrderIds.size > 0) {
+        countEl.innerText = selectedBulkOrderIds.size + ' Pending order(s) selected';
+        bar.classList.add('visible');
+      } else {
+        bar.classList.remove('visible');
+      }
+    }
+
+    async function executeBulkConfirm() {
+      if (!canBulkConfirmOrders) {
+        showToast('⛔ You are not authorized to bulk-confirm orders');
+        return;
+      }
+      const ids = Array.from(selectedBulkOrderIds);
+      if (ids.length === 0) return;
+
+      const btn = document.getElementById('btn-bulk-confirm-exec');
+      btn.disabled = true;
+      btn.innerText = 'Confirming ' + ids.length + '...';
+
+      try {
+        const res = await callAdminApi('bulkConfirmOrders', ids);
+        selectedBulkOrderIds.clear();
+        btn.disabled = false;
+        btn.innerText = '✅ Confirm Selected';
+        updateBulkFloatingBar();
+
+        const confirmedCount = (res && res.confirmedCount !== undefined) ? res.confirmedCount : ids.length;
+        showToast('✅ Confirmed ' + confirmedCount + ' order(s)');
+        await loadAdminAllOrders();
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = '✅ Confirm Selected';
+        showToast('❌ ' + err.message);
+      }
+    }
+
     function toggleOrderCardItems(orderId) {
       if (expandedOrderIds.has(orderId)) {
         expandedOrderIds.delete(orderId);
@@ -2355,6 +2580,7 @@
       document.getElementById('orders-search').value = '';
       adminOrderStatusFilter = 'ALL';
       expandedOrderIds.clear();
+      selectedBulkOrderIds.clear();
       document.querySelectorAll('#orders-status-pills .pill').forEach((p, i) => p.classList.toggle('active', i === 0));
       loadAdminAllOrders();
     }
@@ -2369,6 +2595,13 @@
       try {
         const orders = await callAdminApi('getAdminAllOrders', sDate, eDate, 'ALL');
         allAdminOrders = Array.isArray(orders) ? orders : [];
+
+        // Remove any selected IDs that are no longer Pending
+        const pendingSet = new Set(allAdminOrders.filter(o => o.status === 'Pending').map(o => o.orderId));
+        Array.from(selectedBulkOrderIds).forEach(id => {
+          if (!pendingSet.has(id)) selectedBulkOrderIds.delete(id);
+        });
+
         updateAdminOrderKpis();
         renderAdminOrdersList();
       } catch (err) {
@@ -2383,11 +2616,9 @@
       document.getElementById('kpi-ord-pending').innerText = allAdminOrders.filter(o => o.status === 'Pending').length;
     }
 
-    function renderAdminOrdersList() {
-      const container = document.getElementById('orders-list-container');
+    function getFilteredAdminOrders() {
       const query = document.getElementById('orders-search').value.trim().toLowerCase();
-
-      const filtered = allAdminOrders.filter(ord => {
+      return allAdminOrders.filter(ord => {
         if (adminOrderStatusFilter !== 'ALL' && ord.status !== adminOrderStatusFilter) return false;
         if (query) {
           const matchId = ord.orderId.toLowerCase().includes(query);
@@ -2400,6 +2631,14 @@
         }
         return true;
       });
+    }
+
+    function renderAdminOrdersList() {
+      const container = document.getElementById('orders-list-container');
+      const query = document.getElementById('orders-search').value.trim().toLowerCase();
+      const filtered = getFilteredAdminOrders();
+
+      updateBulkFloatingBar();
 
       if (filtered.length === 0) {
         container.innerHTML = '<div style="text-align:center; padding: 40px; color:#8e8e93;">No matching orders found.</div>';
@@ -2420,6 +2659,15 @@
         const visibleItems = (hasOverflow && !showAll) ? items.slice(0, MAX_DEFAULT_LINES) : items;
         const hiddenCount = items.length - MAX_DEFAULT_LINES;
 
+        const isPending = ord.status === 'Pending';
+        const isChecked = isPending && selectedBulkOrderIds.has(ord.orderId);
+        const safeOrderId = ord.orderId.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+        const bulkCheckboxHtml = (canBulkConfirmOrders && isPending)
+          ? '<input type="checkbox" class="order-bulk-check"' + (isChecked ? ' checked' : '') +
+            ' onchange="toggleBulkOrderSelection(\'' + safeOrderId + '\', this.checked)" aria-label="Select order ' + escapeHtml(ord.orderId) + '">'
+          : '';
+
         const itemsHtml = visibleItems.length > 0
           ? visibleItems.map(it => {
               const isMatch = query && (it.code.toLowerCase().includes(query) || it.desc.toLowerCase().includes(query));
@@ -2430,7 +2678,6 @@
             }).join('')
           : '<div style="color:#8e8e93; font-size:13.5px; padding:4px 0;">No line items recorded</div>';
 
-        const safeOrderId = ord.orderId.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         const expandBtnHtml = hasOverflow
           ? '<button type="button" class="order-expand-btn" onclick="toggleOrderCardItems(\'' + safeOrderId + '\')">' +
               (showAll
@@ -2439,9 +2686,12 @@
             '</button>'
           : '';
 
-        return '<div class="order-card">' +
+        return '<div class="order-card ' + (isChecked ? 'bulk-selected' : '') + '">' +
           '<div class="order-card-head">' +
-            '<span class="order-card-id">' + escapeHtml(ord.orderId) + '</span>' +
+            '<div class="order-card-id-wrap">' +
+              bulkCheckboxHtml +
+              '<span class="order-card-id">' + escapeHtml(ord.orderId) + '</span>' +
+            '</div>' +
             '<span class="order-status-pill ' + escapeHtml(ord.status) + '">' + escapeHtml(ord.status) + '</span>' +
           '</div>' +
           '<div class="order-card-meta">' +
@@ -2458,7 +2708,7 @@
     }
 
     async function inspectDemandItemOrders(code, desc) {
-      if (!canRoleDo('view_orders')) {
+      if (!canRoleDo('view_orders') && !canBulkConfirmOrders) {
         showToast('⛔ You do not have permission to inspect individual orders');
         return;
       }
@@ -3285,7 +3535,7 @@
     }
 
     // ---------------------------------------------------------
-    // TAB 3: USERS & ROLES
+    // TAB 3: USERS, ROLES & PER-USER BULK CONFIRM PERMISSION
     // ---------------------------------------------------------
     function updateUserKpis() {
       document.getElementById('kpi-role-admin').innerText = allUsers.filter(u => u.role === 'Admin').length;
@@ -3301,12 +3551,17 @@
       renderUserList();
     }
 
+    function isUserBulkAllowed(u) {
+      return u.role === 'Admin' || normalizeStatus(u.canBulkConfirm) === 'yes';
+    }
+
     function renderUserList() {
       const query = document.getElementById('user-search').value.trim().toLowerCase();
       const container = document.getElementById('user-list-container');
       const canManageUsers = canRoleDo('manage_users');
 
       const filtered = allUsers.filter(u => {
+        if (userRoleFilter === 'BulkConfirm' && !isUserBulkAllowed(u)) return false;
         if (userRoleFilter === 'Active' && u.status !== 'Active') return false;
         if (userRoleFilter === 'Disabled' && u.status !== 'Disabled') return false;
         if (['Admin', 'Manager', 'Supervisor', 'User'].includes(userRoleFilter) && u.role !== userRoleFilter) return false;
@@ -3324,6 +3579,9 @@
       container.innerHTML = filtered.map(u => {
         const isSelf = (u.chatId === callerChatId);
         const isBlocked = (u.status === 'Disabled');
+        const isAdminRole = (u.role === 'Admin');
+        const hasBulk = isUserBulkAllowed(u);
+
         return '<div class="item-card ' + (isBlocked ? 'status-no' : '') + '">' +
           '<div class="card-left">' +
             '<div class="card-desc">' +
@@ -3333,10 +3591,19 @@
             '</div>' +
             '<div class="card-meta">' +
               '<span class="badge">ID: ' + escapeHtml(u.chatId) + '</span>' +
+              (hasBulk
+                ? '<span class="badge" style="background:#dcfce7; color:#15803d;">⚡ Bulk Confirm</span>'
+                : '<span class="badge">🚫 No Bulk</span>') +
             '</div>' +
           '</div>' +
           '<div class="card-right" style="flex-wrap:wrap; justify-content:flex-end;">' +
             (canManageUsers ? '<button class="btn-edit" onclick="openUserModal(' + u.rowNumber + ')">Edit</button>' : '') +
+            '<select id="bulk-sel-' + u.rowNumber + '" class="pill-select ' + (hasBulk ? 'yes' : 'neutral') + '" style="min-width:92px;"' +
+              ((!canManageUsers || isAdminRole) ? ' disabled title="Admins always have Bulk Confirm"' : '') +
+              ' onchange="changeUserBulkConfirm(' + u.rowNumber + ', this.value)">' +
+              '<option value="Yes"' + (hasBulk ? ' selected' : '') + '>⚡ Bulk: Yes</option>' +
+              '<option value="No"' + (!hasBulk ? ' selected' : '') + '>🚫 Bulk: No</option>' +
+            '</select>' +
             '<select id="role-sel-' + u.rowNumber + '" class="pill-select role-' + u.role + '" style="min-width:86px;"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserRole(' + u.rowNumber + ', this.value)">' +
               '<option value="Admin"' + (u.role === 'Admin' ? ' selected' : '') + '>🔴 Admin</option>' +
               '<option value="Manager"' + (u.role === 'Manager' ? ' selected' : '') + '>🟠 Manager</option>' +
@@ -3350,6 +3617,29 @@
           '</div>' +
         '</div>';
       }).join('');
+    }
+
+    async function changeUserBulkConfirm(rowNumber, newVal) {
+      const sel = document.getElementById('bulk-sel-' + rowNumber);
+      if (sel) sel.disabled = true;
+
+      try {
+        const res = await callAdminApi('toggleUserBulkConfirm', rowNumber, newVal);
+        const u = allUsers.find(x => x.rowNumber === rowNumber);
+        if (u) u.canBulkConfirm = res.canBulkConfirm;
+        if (u && u.chatId === callerChatId) {
+          canBulkConfirmOrders = (callerRole === 'Admin') || (normalizeStatus(res.canBulkConfirm) === 'yes');
+          const bulkToolbar = document.getElementById('bulk-confirm-toolbar');
+          if (bulkToolbar) bulkToolbar.style.display = canBulkConfirmOrders ? 'flex' : 'none';
+        }
+        writeAdminCache();
+        renderUserList();
+        showToast(res.canBulkConfirm === 'Yes' ? '⚡ Bulk Confirm enabled for user' : '🚫 Bulk Confirm revoked for user');
+      } catch (err) {
+        if (sel) sel.disabled = false;
+        renderUserList();
+        showToast('❌ ' + err.message);
+      }
     }
 
     async function changeUserStatus(rowNumber, newStatus) {
@@ -3404,6 +3694,7 @@
         document.getElementById('field-user-name').value = u.name;
         document.getElementById('field-user-role').value = u.role;
         document.getElementById('field-user-status').value = u.status || 'Active';
+        document.getElementById('field-user-bulk').value = (normalizeStatus(u.canBulkConfirm) === 'yes') ? 'Yes' : 'No';
         deleteBtn.style.display = (u.chatId === callerChatId) ? 'none' : 'inline-block';
       } else {
         document.getElementById('user-modal-title').innerText = 'Add Authorized User';
@@ -3412,6 +3703,7 @@
         document.getElementById('field-user-name').value = '';
         document.getElementById('field-user-role').value = 'User';
         document.getElementById('field-user-status').value = 'Active';
+        document.getElementById('field-user-bulk').value = 'No';
         deleteBtn.style.display = 'none';
       }
       modal.style.display = 'flex';
@@ -3426,7 +3718,8 @@
         chatId: document.getElementById('field-user-id').value.trim(),
         name: document.getElementById('field-user-name').value.trim(),
         role: document.getElementById('field-user-role').value,
-        status: document.getElementById('field-user-status').value
+        status: document.getElementById('field-user-status').value,
+        canBulkConfirm: document.getElementById('field-user-bulk').value
       };
 
       if (!payload.chatId || !payload.name) { showToast('⚠️ Chat ID and Name are required'); return; }
