@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -18,11 +18,16 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      height: 100vh;
+      height: 100dvh;
+      overscroll-behavior: none;
+    }
+
     body {
       background-color: #f5f5f7;
       color: #1c1c1e;
       display: flex;
-      height: 100vh;
       overflow: hidden;
     }
 
@@ -328,6 +333,7 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
     }
 
@@ -1276,17 +1282,6 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
-    html, body {
-      height: 100vh;
-      height: 100dvh;
-      overscroll-behavior: none;
-    }
-
-    .main-shell {
-      height: 100vh;
-      height: 100dvh;
-    }
-
     @media (pointer: coarse) {
       input[type="text"],
       input[type="number"],
@@ -1311,20 +1306,20 @@
   <aside id="admin-sidebar" class="sidebar">
     <div class="sidebar-brand">
       <div class="sidebar-brand-title">🥐 Bayon Admin</div>
-      <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+      <button type="button" class="sidebar-close" onclick="closeSidebar()">✕</button>
     </div>
     <div class="sidebar-role-box">
       <span>Access Level</span>
       <span class="role-pill-dark" id="caller-role-badge">Checking...</span>
     </div>
     <nav class="sidebar-nav">
-      <button class="side-link active" id="nav-btn-demand" onclick="switchTab('demand')">📊 Live Demand</button>
-      <button class="side-link" id="nav-btn-orders" onclick="switchTab('orders')">📋 All Orders</button>
-      <button class="side-link" id="nav-btn-menu" onclick="switchTab('menu')">🥐 Menu & Stock</button>
-      <button class="side-link" id="nav-btn-categories" onclick="switchTab('categories')">🏷️ Categories</button>
-      <button class="side-link" id="nav-btn-tags" onclick="switchTab('tags')">🔖 Product Tags</button>
-      <button class="side-link" id="nav-btn-users" style="display:none;" onclick="switchTab('users')">👥 Users & Roles</button>
-      <button class="side-link" id="nav-btn-permissions" style="display:none;" onclick="switchTab('permissions')">🛡️ Permissions</button>
+      <button type="button" class="side-link active" id="nav-btn-demand" onclick="switchTab('demand')">📊 Live Demand</button>
+      <button type="button" class="side-link" id="nav-btn-orders" onclick="switchTab('orders')">📋 All Orders</button>
+      <button type="button" class="side-link" id="nav-btn-menu" onclick="switchTab('menu')">🥐 Menu & Stock</button>
+      <button type="button" class="side-link" id="nav-btn-categories" onclick="switchTab('categories')">🏷️ Categories</button>
+      <button type="button" class="side-link" id="nav-btn-tags" onclick="switchTab('tags')">🔖 Product Tags</button>
+      <button type="button" class="side-link" id="nav-btn-users" style="display:none;" onclick="switchTab('users')">👥 Users & Roles</button>
+      <button type="button" class="side-link" id="nav-btn-permissions" style="display:none;" onclick="switchTab('permissions')">🛡️ Permissions</button>
     </nav>
   </aside>
 
@@ -1332,13 +1327,13 @@
   <div class="main-shell">
     <header class="compact-topbar">
       <div class="topbar-left">
-        <button class="btn-menu-toggle" onclick="openSidebar()" aria-label="Open Navigation">☰</button>
+        <button type="button" class="btn-menu-toggle" onclick="openSidebar()" aria-label="Open Navigation">☰</button>
         <div class="current-view-title" id="topbar-view-title">📊 Live Demand</div>
         <span id="sync-indicator" class="sync-badge">Syncing...</span>
       </div>
       <div class="header-actions">
-        <button class="btn-refresh" onclick="handleHeaderRefresh()">↻ Refresh</button>
-        <button class="btn-add" id="header-add-btn" style="display:none;" onclick="handleHeaderAdd()">+ New</button>
+        <button type="button" class="btn-refresh" onclick="handleHeaderRefresh()">↻ Refresh</button>
+        <button type="button" class="btn-add" id="header-add-btn" style="display:none;" onclick="handleHeaderAdd()">+ New</button>
       </div>
     </header>
 
@@ -1368,12 +1363,12 @@
       <div class="filter-bar">
         <input type="text" id="demand-search" class="search-input" placeholder="🔍 Filter Item Name, Code, or Category..." oninput="renderDemandSplit()" />
         <div class="filter-pills" id="demand-period-pills">
-          <button class="pill active" onclick="setDemandPeriod('today', this)">📅 Today</button>
-          <button class="pill" onclick="setDemandPeriod('yesterday', this)">⏮️ Yesterday</button>
-          <button class="pill" onclick="setDemandPeriod('week', this)">🗓️ 7 Days</button>
-          <button class="pill" onclick="setDemandPeriod('month', this)">📆 This Month</button>
-          <button class="pill" onclick="setDemandPeriod('lastmonth', this)">⏪ Last Month</button>
-          <button class="pill" onclick="setDemandPeriod('custom', this)">📅 Custom</button>
+          <button type="button" class="pill active" onclick="setDemandPeriod('today', this)">📅 Today</button>
+          <button type="button" class="pill" onclick="setDemandPeriod('yesterday', this)">⏮️ Yesterday</button>
+          <button type="button" class="pill" onclick="setDemandPeriod('week', this)">🗓️ 7 Days</button>
+          <button type="button" class="pill" onclick="setDemandPeriod('month', this)">📆 This Month</button>
+          <button type="button" class="pill" onclick="setDemandPeriod('lastmonth', this)">⏪ Last Month</button>
+          <button type="button" class="pill" onclick="setDemandPeriod('custom', this)">📅 Custom</button>
         </div>
       </div>
 
@@ -1386,7 +1381,7 @@
           <span>To:</span>
           <input type="date" id="demand-end-date" />
         </label>
-        <button class="btn-apply-date" onclick="applyCustomDemandDate()">Apply</button>
+        <button type="button" class="btn-apply-date" onclick="applyCustomDemandDate()">Apply</button>
       </div>
 
       <div class="demand-meta-strip">
@@ -1449,17 +1444,17 @@
           <span>To:</span>
           <input type="date" id="orders-end-date" onchange="loadAdminAllOrders()" />
         </label>
-        <button class="btn-refresh" onclick="clearAdminOrderFilters()">All Dates</button>
+        <button type="button" class="btn-refresh" onclick="clearAdminOrderFilters()">All Dates</button>
       </div>
 
       <div class="filter-bar">
         <input type="text" id="orders-search" class="search-input" placeholder="🔍 Search Order ID, Customer, User, or Item..." oninput="renderAdminOrdersList()" />
         <div class="filter-pills" id="orders-status-pills">
-          <button class="pill active" onclick="setAdminOrderStatusFilter('ALL', this)">All</button>
-          <button class="pill" onclick="setAdminOrderStatusFilter('Pending', this)">⏳ Pending</button>
-          <button class="pill" onclick="setAdminOrderStatusFilter('Confirmed', this)">🔵 Confirmed</button>
-          <button class="pill" onclick="setAdminOrderStatusFilter('Completed', this)">✅ Completed</button>
-          <button class="pill" onclick="setAdminOrderStatusFilter('Rejected', this)">❌ Rejected</button>
+          <button type="button" class="pill active" onclick="setAdminOrderStatusFilter('ALL', this)">All</button>
+          <button type="button" class="pill" onclick="setAdminOrderStatusFilter('Pending', this)">⏳ Pending</button>
+          <button type="button" class="pill" onclick="setAdminOrderStatusFilter('Confirmed', this)">🔵 Confirmed</button>
+          <button type="button" class="pill" onclick="setAdminOrderStatusFilter('Completed', this)">✅ Completed</button>
+          <button type="button" class="pill" onclick="setAdminOrderStatusFilter('Rejected', this)">❌ Rejected</button>
         </div>
       </div>
 
@@ -1509,10 +1504,10 @@
       <div class="filter-bar">
         <input type="text" id="menu-search" class="search-input" placeholder="🔍 Search Code, Khmer Name, Category, or Tag..." oninput="renderMenuList()" />
         <div class="filter-pills" id="menu-filter-pills">
-          <button class="pill active" onclick="setMenuFilter('ALL', this)">All</button>
-          <button class="pill" onclick="setMenuFilter('yes', this)">✅ In Stock</button>
-          <button class="pill" onclick="setMenuFilter('out', this)">⚠️ Out of Stock</button>
-          <button class="pill" onclick="setMenuFilter('no', this)">⛔ Disabled</button>
+          <button type="button" class="pill active" onclick="setMenuFilter('ALL', this)">All</button>
+          <button type="button" class="pill" onclick="setMenuFilter('yes', this)">✅ In Stock</button>
+          <button type="button" class="pill" onclick="setMenuFilter('out', this)">⚠️ Out of Stock</button>
+          <button type="button" class="pill" onclick="setMenuFilter('no', this)">⛔ Disabled</button>
         </div>
       </div>
 
@@ -1543,9 +1538,9 @@
       <div class="filter-bar">
         <input type="text" id="cat-search" class="search-input" placeholder="🔍 Search Category Name..." oninput="renderCategoryList()" />
         <div class="filter-pills" id="cat-filter-pills">
-          <button class="pill active" onclick="setCatFilter('ALL', this)">All Categories</button>
-          <button class="pill" onclick="setCatFilter('yes', this)">✅ Active</button>
-          <button class="pill" onclick="setCatFilter('no', this)">⛔ Disabled</button>
+          <button type="button" class="pill active" onclick="setCatFilter('ALL', this)">All Categories</button>
+          <button type="button" class="pill" onclick="setCatFilter('yes', this)">✅ Active</button>
+          <button type="button" class="pill" onclick="setCatFilter('no', this)">⛔ Disabled</button>
         </div>
       </div>
 
@@ -1578,11 +1573,11 @@
       <div class="filter-bar">
         <input type="text" id="tag-search" class="search-input" placeholder="🔍 Search Tag Name..." oninput="renderTagList()" />
         <div class="filter-pills" id="tag-filter-pills">
-          <button class="pill active" onclick="setTagFilter('ALL', this)">All Tags</button>
-          <button class="pill" onclick="setTagFilter('active', this)">✅ Active Now</button>
-          <button class="pill" onclick="setTagFilter('scheduled', this)">🗓️ Scheduled</button>
-          <button class="pill" onclick="setTagFilter('expired', this)">⌛ Expired</button>
-          <button class="pill" onclick="setTagFilter('disabled', this)">⛔ Disabled</button>
+          <button type="button" class="pill active" onclick="setTagFilter('ALL', this)">All Tags</button>
+          <button type="button" class="pill" onclick="setTagFilter('active', this)">✅ Active Now</button>
+          <button type="button" class="pill" onclick="setTagFilter('scheduled', this)">🗓️ Scheduled</button>
+          <button type="button" class="pill" onclick="setTagFilter('expired', this)">⌛ Expired</button>
+          <button type="button" class="pill" onclick="setTagFilter('disabled', this)">⛔ Disabled</button>
         </div>
       </div>
 
@@ -1615,14 +1610,14 @@
       <div class="filter-bar">
         <input type="text" id="user-search" class="search-input" placeholder="🔍 Search User Name or Telegram ID..." oninput="renderUserList()" />
         <div class="filter-pills" id="user-filter-pills">
-          <button class="pill active" onclick="setUserFilter('ALL', this)">All Users</button>
-          <button class="pill" onclick="setUserFilter('BulkConfirm', this)">⚡ Can Bulk Confirm</button>
-          <button class="pill" onclick="setUserFilter('Active', this)">✅ Active</button>
-          <button class="pill" onclick="setUserFilter('Disabled', this)">⛔ Disabled</button>
-          <button class="pill" onclick="setUserFilter('Admin', this)">🔴 Admin</button>
-          <button class="pill" onclick="setUserFilter('Manager', this)">🟠 Manager</button>
-          <button class="pill" onclick="setUserFilter('Supervisor', this)">🔵 Supervisor</button>
-          <button class="pill" onclick="setUserFilter('User', this)">⚪ User</button>
+          <button type="button" class="pill active" onclick="setUserFilter('ALL', this)">All Users</button>
+          <button type="button" class="pill" onclick="setUserFilter('BulkConfirm', this)">⚡ Can Bulk Confirm</button>
+          <button type="button" class="pill" onclick="setUserFilter('Active', this)">✅ Active</button>
+          <button type="button" class="pill" onclick="setUserFilter('Disabled', this)">⛔ Disabled</button>
+          <button type="button" class="pill" onclick="setUserFilter('Admin', this)">🔴 Admin</button>
+          <button type="button" class="pill" onclick="setUserFilter('Manager', this)">🟠 Manager</button>
+          <button type="button" class="pill" onclick="setUserFilter('Supervisor', this)">🔵 Supervisor</button>
+          <button type="button" class="pill" onclick="setUserFilter('User', this)">⚪ User</button>
         </div>
       </div>
 
@@ -1663,8 +1658,8 @@
       <div id="sku-orders-subtitle" class="form-hint" style="margin-top:-8px; margin-bottom:12px;"></div>
       <div id="sku-orders-list" style="display:flex; flex-direction:column; gap:8px; max-height:58vh; overflow-y:auto;"></div>
       <div class="modal-footer">
-        <button class="btn-cancel" onclick="closeSkuOrdersModal()">Close</button>
-        <button class="btn-save" id="btn-view-all-for-sku" onclick="jumpToAllOrdersForSku()">Open in All Orders →</button>
+        <button type="button" class="btn-cancel" onclick="closeSkuOrdersModal()">Close</button>
+        <button type="button" class="btn-save" id="btn-view-all-for-sku" onclick="jumpToAllOrdersForSku()">Open in All Orders →</button>
       </div>
     </div>
   </div>
@@ -1736,8 +1731,8 @@
       </div>
 
       <div class="modal-footer">
-        <button class="btn-cancel" onclick="closeItemModal()">Cancel</button>
-        <button class="btn-save" id="btn-save-item" onclick="submitItemForm()">Save Item</button>
+        <button type="button" class="btn-cancel" onclick="closeItemModal()">Cancel</button>
+        <button type="button" class="btn-save" id="btn-save-item" onclick="submitItemForm()">Save Item</button>
       </div>
     </div>
   </div>
@@ -1770,9 +1765,9 @@
       </div>
 
       <div class="modal-footer">
-        <button class="btn-delete" id="btn-delete-cat" style="display:none;" onclick="confirmDeleteCategory()">Delete</button>
-        <button class="btn-cancel" onclick="closeCatModal()">Cancel</button>
-        <button class="btn-save" id="btn-save-cat" onclick="submitCatForm()">Save Category</button>
+        <button type="button" class="btn-delete" id="btn-delete-cat" style="display:none;" onclick="confirmDeleteCategory()">Delete</button>
+        <button type="button" class="btn-cancel" onclick="closeCatModal()">Cancel</button>
+        <button type="button" class="btn-save" id="btn-save-cat" onclick="submitCatForm()">Save Category</button>
       </div>
     </div>
   </div>
@@ -1856,9 +1851,9 @@
       </div>
 
       <div class="modal-footer">
-        <button class="btn-delete" id="btn-delete-tag" style="display:none;" onclick="confirmDeleteTag()">Delete</button>
-        <button class="btn-cancel" onclick="closeTagModal()">Cancel</button>
-        <button class="btn-save" id="btn-save-tag" onclick="submitTagForm()">Save Tag</button>
+        <button type="button" class="btn-delete" id="btn-delete-tag" style="display:none;" onclick="confirmDeleteTag()">Delete</button>
+        <button type="button" class="btn-cancel" onclick="closeTagModal()">Cancel</button>
+        <button type="button" class="btn-save" id="btn-save-tag" onclick="submitTagForm()">Save Tag</button>
       </div>
     </div>
   </div>
@@ -1913,9 +1908,9 @@
       </div>
 
       <div class="modal-footer">
-        <button class="btn-delete" id="btn-delete-user" style="display:none;" onclick="confirmDeleteUser()">Delete</button>
-        <button class="btn-cancel" onclick="closeUserModal()">Cancel</button>
-        <button class="btn-save" id="btn-save-user" onclick="submitUserForm()">Save User</button>
+        <button type="button" class="btn-delete" id="btn-delete-user" style="display:none;" onclick="confirmDeleteUser()">Delete</button>
+        <button type="button" class="btn-cancel" onclick="closeUserModal()">Cancel</button>
+        <button type="button" class="btn-save" id="btn-save-user" onclick="submitUserForm()">Save User</button>
       </div>
     </div>
   </div>
@@ -2039,6 +2034,7 @@
 
     let selectedModalPresetTags = new Set();
     let pendingCompressedImage = null;
+    let toastTimer = null;
 
     // ---------------------------------------------------------
     // PHOTO COMPRESSOR & PREVIEW HELPERS
@@ -2076,8 +2072,14 @@
       statusEl.innerText = 'Compressing image...';
 
       const reader = new FileReader();
+      reader.onerror = function() {
+        statusEl.innerText = '❌ Failed to read image file';
+      };
       reader.onload = function(e) {
         const img = new Image();
+        img.onerror = function() {
+          statusEl.innerText = '❌ Unsupported or invalid image';
+        };
         img.onload = function() {
           const TARGET_SIZE = 320;
           const canvas = document.createElement('canvas');
@@ -2141,7 +2143,7 @@
       if (!tags.length) return '';
       const pills = tags.map(tag => {
         const found = allTags.find(t => t.name.toLowerCase() === tag.toLowerCase());
-        const icon = found ? found.icon : '🏷️';
+        const icon = found ? escapeHtml(found.icon) : '🏷️';
         const cls = found ? getTagColorClass(found.color) : 'tag-default';
         const animCls = found ? getTagAnimClass(found.animation) : 'anim-shimmer';
         const expiredSuffix = (found && found.scheduleState === 'expired') ? ' (Expired)' :
@@ -2170,11 +2172,11 @@
 
       container.innerHTML = visibleTags.map(t => {
         const isSelected = selectedModalPresetTags.has(t.name);
-        const safeName = t.name.replace(/'/g, "\\'");
+        const safeName = escapeJsAttr(t.name);
         const isDisabled = normalizeStatus(t.status) === 'no';
         const dateNote = (t.startDate || t.endDate) ? (' (' + (t.startDate || '…') + '→' + (t.endDate || '…') + ')') : '';
         const offNote = isDisabled ? ' [Disabled]' : '';
-        return '<button type="button" class="tag-toggle-chip ' + (isSelected ? 'selected' : '') + '" onclick="toggleModalPresetTag(\'' + safeName + '\')">' + t.icon + ' ' + escapeHtml(t.name) + dateNote + offNote + '</button>';
+        return '<button type="button" class="tag-toggle-chip ' + (isSelected ? 'selected' : '') + '" onclick="toggleModalPresetTag(\'' + safeName + '\')">' + escapeHtml(t.icon) + ' ' + escapeHtml(t.name + dateNote + offNote) + '</button>';
       }).join('');
     }
 
@@ -2241,7 +2243,8 @@
       const t = document.getElementById('toast');
       t.innerText = msg;
       t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 2400);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
     }
 
     function canRoleDo(permKey) {
@@ -2263,6 +2266,25 @@
       }
     }
 
+    function syncBulkConfirmAccess(explicitFlag) {
+      const meRecord = allUsers.find(u => u.chatId === callerChatId);
+      const allowed = explicitFlag !== undefined
+        ? Boolean(explicitFlag)
+        : (meRecord ? normalizeStatus(meRecord.canBulkConfirm) === 'yes' : false);
+      canBulkConfirmOrders = (callerRole === 'Admin') || allowed;
+
+      const badge = document.getElementById('caller-role-badge');
+      if (badge && callerRole) {
+        badge.innerText = callerRole + (canBulkConfirmOrders && callerRole !== 'Admin' ? ' · ⚡Bulk' : '');
+      }
+
+      const bulkToolbar = document.getElementById('bulk-confirm-toolbar');
+      if (bulkToolbar) {
+        bulkToolbar.style.display = canBulkConfirmOrders ? 'flex' : 'none';
+      }
+      updateBulkFloatingBar();
+    }
+
     function applyDashboardPayload(data, isFromCache) {
       callerRole = data.callerRole;
       if (data.todayStr) serverTodayStr = data.todayStr;
@@ -2272,15 +2294,7 @@
       allUsers = data.users || [];
       allPermissions = data.permissions || [];
 
-      // Determine per-user Bulk Confirm permission (Admin always allowed, or explicit Yes on user row)
-      const meRecord = allUsers.find(u => u.chatId === callerChatId);
-      const explicitFlag = data.canBulkConfirm !== undefined
-        ? Boolean(data.canBulkConfirm)
-        : (meRecord ? normalizeStatus(meRecord.canBulkConfirm) === 'yes' : false);
-      canBulkConfirmOrders = (callerRole === 'Admin') || explicitFlag;
-
-      document.getElementById('caller-role-badge').innerText =
-        callerRole + (canBulkConfirmOrders && callerRole !== 'Admin' ? ' · ⚡Bulk' : '');
+      syncBulkConfirmAccess(data.canBulkConfirm);
 
       const canViewDemand = canRoleDo('view_demand');
       const canViewOrders = canRoleDo('view_orders') || canBulkConfirmOrders;
@@ -2299,12 +2313,6 @@
       tagNavBtn.style.display = canRoleDo('manage_tags') ? 'flex' : 'none';
       usersNavBtn.style.display = canRoleDo('view_users') ? 'flex' : 'none';
       permNavBtn.style.display = (callerRole === 'Admin') ? 'flex' : 'none';
-
-      // Show/Hide Bulk Confirm Toolbar
-      const bulkToolbar = document.getElementById('bulk-confirm-toolbar');
-      if (bulkToolbar) {
-        bulkToolbar.style.display = canBulkConfirmOrders ? 'flex' : 'none';
-      }
 
       const validOrdersCard = document.getElementById('kpi-demand-orders-card');
       const validOrdersLabel = document.getElementById('kpi-dem-orders-label');
@@ -2661,7 +2669,7 @@
 
         const isPending = ord.status === 'Pending';
         const isChecked = isPending && selectedBulkOrderIds.has(ord.orderId);
-        const safeOrderId = ord.orderId.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeOrderId = escapeJsAttr(ord.orderId);
 
         const bulkCheckboxHtml = (canBulkConfirmOrders && isPending)
           ? '<input type="checkbox" class="order-bulk-check"' + (isChecked ? ' checked' : '') +
@@ -2673,7 +2681,7 @@
               const isMatch = query && (it.code.toLowerCase().includes(query) || it.desc.toLowerCase().includes(query));
               return '<div class="order-item-line ' + (isMatch ? 'highlighted' : '') + '">' +
                 '<span>' + escapeHtml(it.desc) + ' <span class="item-code-sub">(' + escapeHtml(it.code) + ')</span></span>' +
-                '<strong>' + it.qty + 'x</strong>' +
+                '<strong>' + Number(it.qty || 0) + 'x</strong>' +
               '</div>';
             }).join('')
           : '<div style="color:#8e8e93; font-size:13.5px; padding:4px 0;">No line items recorded</div>';
@@ -2866,8 +2874,8 @@
           const rankBadge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : ('#' + String(rank).padStart(2, '0'));
           const barPct = Math.max(4, Math.round((item.qty / maxQty) * 100));
           const avgPart = demandData.daySpan > 1 ? (' · ' + item.dailyAvg + '/day') : '';
-          const safeCode = item.code.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-          const safeDesc = item.desc.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const safeCode = escapeJsAttr(item.code);
+          const safeDesc = escapeJsAttr(item.desc);
 
           return '<div class="demand-row ' + (isMedal ? 'top-rank' : '') + '" onclick="inspectDemandItemOrders(\'' + safeCode + '\', \'' + safeDesc + '\')">' +
             '<div class="demand-row-top">' +
@@ -2998,8 +3006,8 @@
             '</div>' +
           '</div>' +
           '<div class="card-right">' +
-            '<button class="btn-edit" onclick="openItemModal(' + item.rowNumber + ')">Edit</button>' +
-            '<select id="status-sel-' + item.rowNumber + '" class="pill-select ' + st + '" onchange="changeStockStatus(' + item.rowNumber + ', this.value)">' +
+            '<button type="button" class="btn-edit" onclick="openItemModal(' + Number(item.rowNumber) + ')">Edit</button>' +
+            '<select id="status-sel-' + Number(item.rowNumber) + '" class="pill-select ' + st + '" onchange="changeStockStatus(' + Number(item.rowNumber) + ', this.value)">' +
               '<option value="Yes"' + (st === 'yes' ? ' selected' : '') + '>✅ In Stock</option>' +
               '<option value="Out"' + (st === 'out' ? ' selected' : '') + '>⚠️ Out</option>' +
               '<option value="No"' + (st === 'no' ? ' selected' : '') + '>⛔ Disabled</option>' +
@@ -3196,8 +3204,8 @@
             '</div>' +
           '</div>' +
           '<div class="card-right">' +
-            '<button class="btn-edit" onclick="openCatModal(' + c.rowNumber + ')">Edit</button>' +
-            '<select id="cat-sel-' + c.rowNumber + '" class="pill-select ' + st + '" onchange="changeCategoryStatus(' + c.rowNumber + ', this.value)">' +
+            '<button type="button" class="btn-edit" onclick="openCatModal(' + Number(c.rowNumber) + ')">Edit</button>' +
+            '<select id="cat-sel-' + Number(c.rowNumber) + '" class="pill-select ' + st + '" onchange="changeCategoryStatus(' + Number(c.rowNumber) + ', this.value)">' +
               '<option value="Yes"' + (st === 'yes' ? ' selected' : '') + '>✅ Active</option>' +
               '<option value="No"' + (st === 'no' ? ' selected' : '') + '>⛔ Disabled</option>' +
             '</select>' +
@@ -3337,7 +3345,7 @@
     function renderTagList() {
       const query = document.getElementById('tag-search').value.trim().toLowerCase();
       const container = document.getElementById('tag-list-container');
-      
+
       const sorted = [...allTags].sort((a, b) => (Number(a.sortOrder) || 999) - (Number(b.sortOrder) || 999) || a.name.localeCompare(b.name));
       const filtered = sorted.filter(t => {
         const state = computeTagScheduleState(t);
@@ -3369,16 +3377,16 @@
         };
 
         let periodText = '♾️ Always On';
-        if (t.startDate && t.endDate) periodText = '📅 ' + t.startDate + ' → ' + t.endDate;
-        else if (t.startDate) periodText = '📅 From ' + t.startDate;
-        else if (t.endDate) periodText = '📅 Until ' + t.endDate;
+        if (t.startDate && t.endDate) periodText = '📅 ' + escapeHtml(t.startDate) + ' → ' + escapeHtml(t.endDate);
+        else if (t.startDate) periodText = '📅 From ' + escapeHtml(t.startDate);
+        else if (t.endDate) periodText = '📅 Until ' + escapeHtml(t.endDate);
 
         const orderVal = (t.sortOrder !== undefined && t.sortOrder !== '') ? t.sortOrder : 99;
 
         return '<div class="item-card ' + cardClass + '">' +
           '<div class="card-left">' +
             '<div style="margin-bottom:5px;">' +
-              '<span class="tag-pill ' + colorCls + ' ' + animCls + '" style="font-size:12.5px; padding:3px 9px;"><span class="tag-icon">' + t.icon + '</span> ' + escapeHtml(t.name) + '</span>' +
+              '<span class="tag-pill ' + colorCls + ' ' + animCls + '" style="font-size:12.5px; padding:3px 9px;"><span class="tag-icon">' + escapeHtml(t.icon) + '</span> ' + escapeHtml(t.name) + '</span>' +
             '</div>' +
             '<div class="card-meta">' +
               '<span class="badge">Order: #' + orderVal + '</span>' +
@@ -3388,8 +3396,8 @@
             '</div>' +
           '</div>' +
           '<div class="card-right">' +
-            '<button class="btn-edit" onclick="openTagModal(' + t.rowNumber + ')">Edit</button>' +
-            '<select id="tag-sel-' + t.rowNumber + '" class="pill-select ' + st + '" onchange="changeTagStatus(' + t.rowNumber + ', this.value)">' +
+            '<button type="button" class="btn-edit" onclick="openTagModal(' + Number(t.rowNumber) + ')">Edit</button>' +
+            '<select id="tag-sel-' + Number(t.rowNumber) + '" class="pill-select ' + st + '" onchange="changeTagStatus(' + Number(t.rowNumber) + ', this.value)">' +
               '<option value="Yes"' + (st === 'yes' ? ' selected' : '') + '>✅ Enabled</option>' +
               '<option value="No"' + (st === 'no' ? ' selected' : '') + '>⛔ Disabled</option>' +
             '</select>' +
@@ -3581,6 +3589,7 @@
         const isBlocked = (u.status === 'Disabled');
         const isAdminRole = (u.role === 'Admin');
         const hasBulk = isUserBulkAllowed(u);
+        const safeRole = escapeHtml(u.role);
 
         return '<div class="item-card ' + (isBlocked ? 'status-no' : '') + '">' +
           '<div class="card-left">' +
@@ -3597,20 +3606,20 @@
             '</div>' +
           '</div>' +
           '<div class="card-right" style="flex-wrap:wrap; justify-content:flex-end;">' +
-            (canManageUsers ? '<button class="btn-edit" onclick="openUserModal(' + u.rowNumber + ')">Edit</button>' : '') +
-            '<select id="bulk-sel-' + u.rowNumber + '" class="pill-select ' + (hasBulk ? 'yes' : 'neutral') + '" style="min-width:92px;"' +
+            (canManageUsers ? '<button type="button" class="btn-edit" onclick="openUserModal(' + Number(u.rowNumber) + ')">Edit</button>' : '') +
+            '<select id="bulk-sel-' + Number(u.rowNumber) + '" class="pill-select ' + (hasBulk ? 'yes' : 'neutral') + '" style="min-width:92px;"' +
               ((!canManageUsers || isAdminRole) ? ' disabled title="Admins always have Bulk Confirm"' : '') +
-              ' onchange="changeUserBulkConfirm(' + u.rowNumber + ', this.value)">' +
+              ' onchange="changeUserBulkConfirm(' + Number(u.rowNumber) + ', this.value)">' +
               '<option value="Yes"' + (hasBulk ? ' selected' : '') + '>⚡ Bulk: Yes</option>' +
               '<option value="No"' + (!hasBulk ? ' selected' : '') + '>🚫 Bulk: No</option>' +
             '</select>' +
-            '<select id="role-sel-' + u.rowNumber + '" class="pill-select role-' + u.role + '" style="min-width:86px;"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserRole(' + u.rowNumber + ', this.value)">' +
+            '<select id="role-sel-' + Number(u.rowNumber) + '" class="pill-select role-' + safeRole + '" style="min-width:86px;"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserRole(' + Number(u.rowNumber) + ', this.value)">' +
               '<option value="Admin"' + (u.role === 'Admin' ? ' selected' : '') + '>🔴 Admin</option>' +
               '<option value="Manager"' + (u.role === 'Manager' ? ' selected' : '') + '>🟠 Manager</option>' +
               '<option value="Supervisor"' + (u.role === 'Supervisor' ? ' selected' : '') + '>🔵 Supervisor</option>' +
               '<option value="User"' + (u.role === 'User' ? ' selected' : '') + '>⚪ User</option>' +
             '</select>' +
-            '<select id="ustatus-sel-' + u.rowNumber + '" class="pill-select ' + (isBlocked ? 'no' : 'yes') + '" style="min-width:88px;"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserStatus(' + u.rowNumber + ', this.value)">' +
+            '<select id="ustatus-sel-' + Number(u.rowNumber) + '" class="pill-select ' + (isBlocked ? 'no' : 'yes') + '" style="min-width:88px;"' + ((!canManageUsers || isSelf) ? ' disabled' : '') + ' onchange="changeUserStatus(' + Number(u.rowNumber) + ', this.value)">' +
               '<option value="Active"' + (!isBlocked ? ' selected' : '') + '>✅ Active</option>' +
               '<option value="Disabled"' + (isBlocked ? ' selected' : '') + '>⛔ Blocked</option>' +
             '</select>' +
@@ -3628,9 +3637,7 @@
         const u = allUsers.find(x => x.rowNumber === rowNumber);
         if (u) u.canBulkConfirm = res.canBulkConfirm;
         if (u && u.chatId === callerChatId) {
-          canBulkConfirmOrders = (callerRole === 'Admin') || (normalizeStatus(res.canBulkConfirm) === 'yes');
-          const bulkToolbar = document.getElementById('bulk-confirm-toolbar');
-          if (bulkToolbar) bulkToolbar.style.display = canBulkConfirmOrders ? 'flex' : 'none';
+          syncBulkConfirmAccess(normalizeStatus(res.canBulkConfirm) === 'yes');
         }
         writeAdminCache();
         renderUserList();
@@ -3669,6 +3676,10 @@
         const res = await callAdminApi('updateUserRole', rowNumber, newRole);
         const u = allUsers.find(x => x.rowNumber === rowNumber);
         if (u) u.role = res.role;
+        if (u && u.chatId === callerChatId) {
+          callerRole = res.role;
+          syncBulkConfirmAccess();
+        }
         writeAdminCache();
         updateUserKpis();
         renderUserList();
@@ -3776,10 +3787,12 @@
       }
 
       tbody.innerHTML = allPermissions.map(p => {
+        const safeKeyAttr = escapeJsAttr(p.key);
+        const safeKeyId = escapeHtml(p.key);
         const renderCell = (role) => {
           const checked = Boolean(p[role]);
-          const btnId = 'perm-' + p.key + '-' + role;
-          return '<td><button id="' + btnId + '" class="tick-btn ' + (checked ? 'checked' : '') + '" onclick="onTogglePermission(\'' + p.key + '\', \'' + role + '\', ' + (!checked) + ')">' + (checked ? '✓' : '') + '</button></td>';
+          const btnId = 'perm-' + safeKeyId + '-' + role;
+          return '<td><button type="button" id="' + btnId + '" class="tick-btn ' + (checked ? 'checked' : '') + '" onclick="onTogglePermission(\'' + safeKeyAttr + '\', \'' + role + '\', ' + (!checked) + ')">' + (checked ? '✓' : '') + '</button></td>';
         };
 
         return '<tr>' +
@@ -3814,7 +3827,12 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsAttr(str) {
+      return escapeHtml(String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
     }
   </script>
 </body>
