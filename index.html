@@ -1007,8 +1007,8 @@
       gap: 8px;
     }
 
-    .history-date-row { display: flex; align-items: center; gap: 6px; }
-    .history-date-group { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .history-date-row { display: flex; align-items: center; gap: 8px; }
+    .history-date-group { flex: 1; display: flex; flex-direction: column; gap: 3px; }
     .history-date-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
     .history-search-row { display: flex; gap: 8px; }
 
@@ -1185,17 +1185,17 @@
     <div class="history-filters">
       <div class="history-date-row">
         <div class="history-date-group">
-          <span class="history-date-label">From Date</span>
-          <input type="date" id="history-from-date" class="history-date" onchange="renderOrderHistory()" />
+          <label class="history-date-label" for="history-from-date">From Date</label>
+          <input type="date" id="history-from-date" class="history-date" onchange="loadUserOrderHistory()" />
         </div>
         <div class="history-date-group">
-          <span class="history-date-label">To Date</span>
-          <input type="date" id="history-to-date" class="history-date" onchange="renderOrderHistory()" />
+          <label class="history-date-label" for="history-to-date">To Date</label>
+          <input type="date" id="history-to-date" class="history-date" onchange="loadUserOrderHistory()" />
         </div>
       </div>
       <div class="history-search-row">
         <input type="text" id="history-search-input" class="history-search" placeholder="🔍 Search Order ID (e.g. ORD-000012) or Item..." oninput="renderOrderHistory()" />
-        <button class="btn-clear-date" onclick="clearHistoryFilters()">Clear</button>
+        <button type="button" class="btn-clear-date" onclick="clearHistoryFilters()">Clear</button>
       </div>
     </div>
     <div class="history-list" id="history-list-container">
@@ -1557,7 +1557,7 @@
     }
 
     // ----------------------------------------------------
-    // STORE TABS & ORDER HISTORY (FETCH API WITH INITDATA)
+    // STORE TABS & ORDER HISTORY (POST API WITH INITDATA)
     // ----------------------------------------------------
     let userOrderHistory = [];
     let historyLoaded = false;
@@ -1604,7 +1604,13 @@
             endDate: toDate
           })
         });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("Server returned invalid response. Please redeploy Apps Script.");
+        }
         if (!data.ok) throw new Error(data.error || "Failed to load history");
         historyLoaded = true;
         userOrderHistory = data.orders || [];
@@ -1619,7 +1625,7 @@
       document.getElementById('history-from-date').value = today;
       document.getElementById('history-to-date').value = today;
       document.getElementById('history-search-input').value = '';
-      renderOrderHistory();
+      loadUserOrderHistory();
     }
 
     function renderOrderHistory() {
@@ -2264,7 +2270,13 @@
           })
         });
 
-        const data = await response.json();
+        const rawText = await response.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("Server returned invalid response. Please try again.");
+        }
         if (!data.ok) throw new Error(data.error || "Order submission failed");
         const orderId = data.orderId;
 
