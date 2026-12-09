@@ -1620,19 +1620,33 @@
       }
     }
 
+    let isSearchBypassingDate = false;
+
     function clearHistoryFilters() {
-      const today = getTodayDateStr();
-      document.getElementById('history-from-date').value = today;
-      document.getElementById('history-to-date').value = today;
+      document.getElementById('history-from-date').value = '';
+      document.getElementById('history-to-date').value = '';
       document.getElementById('history-search-input').value = '';
+      isSearchBypassingDate = false;
       loadUserOrderHistory();
     }
 
     function renderOrderHistory() {
       const container = document.getElementById('history-list-container');
-      const fromDate = document.getElementById('history-from-date').value.trim();
-      const toDate = document.getElementById('history-to-date').value.trim();
+      const fromEl = document.getElementById('history-from-date');
+      const toEl = document.getElementById('history-to-date');
       const query = document.getElementById('history-search-input').value.trim().toLowerCase();
+
+      // If user types an Order ID / keyword while restricted to today's date, auto-load all dates once
+      if (query && (fromEl.value || toEl.value) && !isSearchBypassingDate) {
+        isSearchBypassingDate = true;
+        fromEl.value = '';
+        toEl.value = '';
+        loadUserOrderHistory();
+        return;
+      }
+
+      const fromDate = fromEl.value.trim();
+      const toDate = toEl.value.trim();
 
       const filtered = userOrderHistory.filter(ord => {
         if (fromDate && (!ord.dateStr || ord.dateStr < fromDate)) return false;
