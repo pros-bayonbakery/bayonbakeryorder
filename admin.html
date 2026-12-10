@@ -10,9 +10,8 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <style>
-- {
+    * {
       box-sizing: border-box;
-      font-family: 'Kantumruy Pro', sans-serif;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
@@ -1017,6 +1016,14 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
     }
 
+    .menu-card-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
     .item-card.status-out { border-color: #fcd34d; background: #fffbeb; }
     .item-card.status-no  { background: #fafafa; border-color: #fca5a5; }
     .item-card.status-sched { background: #eff6ff; border-color: #93c5fd; }
@@ -1094,16 +1101,16 @@
       align-items: stretch;
       gap: 10px;
     }
-    
+
     .user-card .card-left {
       width: 100%;
     }
-    
+
     .user-card .card-desc {
       word-break: normal;
       overflow-wrap: break-word;
     }
-    
+
     .user-card .user-actions-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1112,7 +1119,7 @@
       padding-top: 8px;
       border-top: 1px dashed #efeff4;
     }
-    
+
     .user-card .user-actions-grid .btn-edit,
     .user-card .user-actions-grid .pill-select {
       width: 100%;
@@ -1326,33 +1333,39 @@
     }
 
     /* ========================================================= */
-    /* TABLET & DESKTOP: LARGER READABLE MENU & STOCK CARDS      */
+    /* TABLET & DESKTOP: LARGER MENU & STOCK CARDS + PHOTOS      */
     /* ========================================================= */
     @media (min-width: 768px) {
       #menu-list-container {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
         gap: 16px;
         align-content: start;
         align-items: stretch;
       }
 
       #menu-list-container .item-card {
-        padding: 15px 16px;
+        padding: 16px 18px;
         border-radius: 16px;
         gap: 14px;
-        min-height: 108px;
+        min-height: 118px;
+      }
+
+      #menu-list-container .menu-card-main {
+        gap: 14px;
       }
 
       #menu-list-container .admin-thumb,
       #menu-list-container .admin-thumb-placeholder {
-        width: 78px;
-        height: 78px;
-        border-radius: 13px;
+        width: 88px;
+        height: 88px;
+        min-width: 88px;
+        min-height: 88px;
+        border-radius: 14px;
       }
 
       #menu-list-container .admin-thumb-placeholder {
-        font-size: 30px;
+        font-size: 34px;
       }
 
       #menu-list-container .card-desc {
@@ -1394,7 +1407,7 @@
       #menu-list-container .pill-select {
         padding: 9px 12px;
         font-size: 13px;
-        min-width: 112px;
+        min-width: 114px;
         border-radius: 10px;
       }
     }
@@ -2723,7 +2736,6 @@
         const orders = await callAdminApi('getAdminAllOrders', sDate, eDate, 'ALL');
         allAdminOrders = Array.isArray(orders) ? orders : [];
 
-        // Remove any selected IDs that are no longer Pending
         const pendingSet = new Set(allAdminOrders.filter(o => o.status === 'Pending').map(o => o.orderId));
         Array.from(selectedBulkOrderIds).forEach(id => {
           if (!pendingSet.has(id)) selectedBulkOrderIds.delete(id);
@@ -3112,7 +3124,7 @@
           : '<div class="admin-thumb-placeholder">🥐</div>';
 
         return '<div class="item-card ' + cardClass + '">' +
-          '<div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">' +
+          '<div class="menu-card-main">' +
             thumbHtml +
             '<div class="card-left">' +
               '<div class="card-desc">' + escapeHtml(item.desc) + '</div>' +
@@ -3751,7 +3763,6 @@
         const res = await callAdminApi('toggleUserBulkConfirm', rowNumber, newVal);
         const u = allUsers.find(x => x.rowNumber === rowNumber);
 
-        // Accept res.canBulkConfirm, res.status, res.allowed, or fall back to requested newVal
         const rawReturned = (res && res.canBulkConfirm !== undefined)
           ? res.canBulkConfirm
           : ((res && res.status !== undefined)
