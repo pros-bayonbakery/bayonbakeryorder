@@ -1,32 +1,515 @@
 <!DOCTYPE html>
-<html>
+<html data-theme="classic" data-mode="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Bayon Bakery Store 🎄</title>
+  <title>Bayon Bakery Store</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   
   <style>
-    :root {
-      /* 🎄 Festive Christmas Palette */
-      --pine: #14452f;
-      --pine-light: #1e5c40;
-      --cranberry: #b91c1c;
-      --cranberry-dark: #991b1b;
-      --gold: #eab308;
-      --gold-light: #fde047;
-      --gold-dark: #ca8a04;
-      --snow-bg: #fbfaf6;
-      --card-bg: #ffffff;
-      --active-tint: #fefce8;
-      --border: #e5e2d9;
+    /* ========================================================= */
+    /* BASE & DEFAULT THEME TOKENS (CLASSIC BAYON - LIGHT)       */
+    /* ========================================================= */
+    :root,
+    html[data-theme="classic"] {
+      --primary: #292524;
+      --primary-deep: #1c1917;
+      --accent: #b45309;
+      --accent-dark: #92400e;
+      --highlight: #f59e0b;
+      --highlight-soft: #fde68a;
+
+      --topbar-bg: linear-gradient(135deg, #292524, #1c1917);
+      --topbar-text: #ffffff;
+      --topbar-sub: #fde68a;
+      --topbar-strip: repeating-linear-gradient(
+        -45deg,
+        #d97706,
+        #d97706 10px,
+        #fef3c7 10px,
+        #fef3c7 20px,
+        #78350f 20px,
+        #78350f 30px
+      );
+
+      --logo-bg: linear-gradient(135deg, #d97706, #92400e);
+      --logo-border: #fde68a;
+      --badge-corner: "✨";
+
+      --bg-page: #faf8f5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f5f3ef;
+      --bg-input: #f9f8f6;
+      --bg-thumb: linear-gradient(135deg, #fef3c7, #ffedd5);
+      --border-thumb: #fde68a;
+      --bg-in-cart: linear-gradient(135deg, #fffbeb, #fef3c7);
+      --border-in-cart: #d97706;
+      --shadow-in-cart: rgba(217, 119, 6, 0.16);
+      --bg-code: #fef3c7;
+      --border-code: #fde68a;
+      --text-code: #92400e;
+
+      --border-color: #e7e5e4;
       --text-main: #1c1917;
-      --text-muted: #6b7280;
+      --text-muted: #78716c;
+      --particle-color: #d97706;
+      --particle-opacity: 0.42;
+
+      --tg-header: #1c1917;
+      --tg-bg: #faf8f5;
     }
 
+    html[data-theme="classic"][data-mode="dark"] {
+      --bg-page: #121110;
+      --bg-surface: #1c1917;
+      --bg-subtle: #292524;
+      --bg-input: #262320;
+      --bg-thumb: linear-gradient(135deg, #292524, #3f2e1d);
+      --border-thumb: #78350f;
+      --bg-in-cart: linear-gradient(135deg, #2b2114, #3b2a14);
+      --border-in-cart: #f59e0b;
+      --shadow-in-cart: rgba(245, 158, 11, 0.18);
+      --bg-code: #3b2a14;
+      --border-code: #78350f;
+      --text-code: #fcd34d;
+      --border-color: #2e2a27;
+      --text-main: #fafaf9;
+      --text-muted: #a8a29e;
+      --tg-header: #1c1917;
+      --tg-bg: #121110;
+    }
+
+    /* ========================================================= */
+    /* THEME 2: CHRISTMAS / NEW YEAR                             */
+    /* ========================================================= */
+    html[data-theme="christmas"] {
+      --primary: #14452f;
+      --primary-deep: #0f3524;
+      --accent: #b91c1c;
+      --accent-dark: #991b1b;
+      --highlight: #eab308;
+      --highlight-soft: #fde047;
+
+      --topbar-bg: linear-gradient(135deg, #14452f, #0f3524);
+      --topbar-text: #ffffff;
+      --topbar-sub: #fde047;
+      --topbar-strip: repeating-linear-gradient(
+        -45deg,
+        #dc2626,
+        #dc2626 8px,
+        #ffffff 8px,
+        #ffffff 16px,
+        #16a34a 16px,
+        #16a34a 24px
+      );
+
+      --logo-bg: linear-gradient(135deg, #b91c1c, #991b1b);
+      --logo-border: #fde047;
+      --badge-corner: "🎅";
+
+      --bg-page: #fbfaf6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f4f7f5;
+      --bg-input: #f9fafb;
+      --bg-thumb: linear-gradient(135deg, #f0fdf4, #fef3c7);
+      --border-thumb: #d1fae5;
+      --bg-in-cart: linear-gradient(135deg, #fffbeb, #fef9c3);
+      --border-in-cart: #b91c1c;
+      --shadow-in-cart: rgba(185, 28, 28, 0.14);
+      --bg-code: #ecfdf5;
+      --border-code: #d1fae5;
+      --text-code: #14452f;
+
+      --border-color: #e5e2d9;
+      --text-main: #1c1917;
+      --text-muted: #6b7280;
+      --particle-color: #94a3b8;
+      --particle-opacity: 0.55;
+
+      --tg-header: #14452f;
+      --tg-bg: #fbfaf6;
+    }
+
+    html[data-theme="christmas"][data-mode="dark"] {
+      --bg-page: #0c1712;
+      --bg-surface: #13241c;
+      --bg-subtle: #1b3127;
+      --bg-input: #182b22;
+      --bg-thumb: linear-gradient(135deg, #183025, #2f2814);
+      --border-thumb: #244737;
+      --bg-in-cart: linear-gradient(135deg, #2d1618, #332712);
+      --border-in-cart: #ef4444;
+      --shadow-in-cart: rgba(239, 68, 68, 0.18);
+      --bg-code: #183528;
+      --border-code: #27523f;
+      --text-code: #86efac;
+      --border-color: #233b30;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --particle-color: #cbd5e1;
+      --tg-header: #0f3524;
+      --tg-bg: #0c1712;
+    }
+
+    /* ========================================================= */
+    /* THEME 3: CHINESE NEW YEAR (IMPERIAL CRIMSON & LUCKY GOLD) */
+    /* ========================================================= */
+    html[data-theme="cny"] {
+      --primary: #991b1b;
+      --primary-deep: #7f1d1d;
+      --accent: #d97706;
+      --accent-dark: #b45309;
+      --highlight: #f59e0b;
+      --highlight-soft: #fde047;
+
+      --topbar-bg: linear-gradient(135deg, #b91c1c, #7f1d1d);
+      --topbar-text: #ffffff;
+      --topbar-sub: #fde047;
+      --topbar-strip: repeating-linear-gradient(
+        90deg,
+        #f59e0b,
+        #f59e0b 12px,
+        #991b1b 12px,
+        #991b1b 24px
+      );
+
+      --logo-bg: linear-gradient(135deg, #f59e0b, #b45309);
+      --logo-border: #fef08a;
+      --badge-corner: "🏮";
+
+      --bg-page: #fffaf5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #fef2f2;
+      --bg-input: #fff7ed;
+      --bg-thumb: linear-gradient(135deg, #fee2e2, #fef3c7);
+      --border-thumb: #fecaca;
+      --bg-in-cart: linear-gradient(135deg, #fef2f2, #fef3c7);
+      --border-in-cart: #dc2626;
+      --shadow-in-cart: rgba(220, 38, 38, 0.15);
+      --bg-code: #fef2f2;
+      --border-code: #fecaca;
+      --text-code: #991b1b;
+
+      --border-color: #f3e4dc;
+      --text-main: #1f1614;
+      --text-muted: #786864;
+      --particle-color: #dc2626;
+      --particle-opacity: 0.48;
+
+      --tg-header: #991b1b;
+      --tg-bg: #fffaf5;
+    }
+
+    html[data-theme="cny"][data-mode="dark"] {
+      --bg-page: #180d0d;
+      --bg-surface: #241414;
+      --bg-subtle: #331c1c;
+      --bg-input: #2d1818;
+      --bg-thumb: linear-gradient(135deg, #3b1919, #3b2a12);
+      --border-thumb: #5c2626;
+      --bg-in-cart: linear-gradient(135deg, #3f1818, #3d2b12);
+      --border-in-cart: #f59e0b;
+      --shadow-in-cart: rgba(245, 158, 11, 0.2);
+      --bg-code: #3b1919;
+      --border-code: #632828;
+      --text-code: #fca5a5;
+      --border-color: #3d2323;
+      --text-main: #faf5f5;
+      --text-muted: #bfa8a8;
+      --tg-header: #7f1d1d;
+      --tg-bg: #180d0d;
+    }
+
+    /* ========================================================= */
+    /* THEME 4: VALENTINE'S DAY (ROSE PINK, RUBY & CREAM)        */
+    /* ========================================================= */
+    html[data-theme="valentine"] {
+      --primary: #9d174d;
+      --primary-deep: #831843;
+      --accent: #e11d48;
+      --accent-dark: #be123c;
+      --highlight: #f43f5e;
+      --highlight-soft: #ffe4e6;
+
+      --topbar-bg: linear-gradient(135deg, #be185d, #831843);
+      --topbar-text: #ffffff;
+      --topbar-sub: #fbcfe8;
+      --topbar-strip: repeating-linear-gradient(
+        -45deg,
+        #fb7185,
+        #fb7185 10px,
+        #ffe4e6 10px,
+        #ffe4e6 20px,
+        #be123c 20px,
+        #be123c 30px
+      );
+
+      --logo-bg: linear-gradient(135deg, #f43f5e, #be123c);
+      --logo-border: #fbcfe8;
+      --badge-corner: "💝";
+
+      --bg-page: #fff8fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #fdf2f8;
+      --bg-input: #fff1f5;
+      --bg-thumb: linear-gradient(135deg, #fce7f3, #ffe4e6);
+      --border-thumb: #fbcfe8;
+      --bg-in-cart: linear-gradient(135deg, #fdf2f8, #ffe4e6);
+      --border-in-cart: #e11d48;
+      --shadow-in-cart: rgba(225, 29, 72, 0.14);
+      --bg-code: #fce7f3;
+      --border-code: #fbcfe8;
+      --text-code: #9d174d;
+
+      --border-color: #f5dce4;
+      --text-main: #26151c;
+      --text-muted: #7d626d;
+      --particle-color: #f43f5e;
+      --particle-opacity: 0.45;
+
+      --tg-header: #9d174d;
+      --tg-bg: #fff8fa;
+    }
+
+    html[data-theme="valentine"][data-mode="dark"] {
+      --bg-page: #190e14;
+      --bg-surface: #26151e;
+      --bg-subtle: #361e2b;
+      --bg-input: #301a26;
+      --bg-thumb: linear-gradient(135deg, #3d1d2e, #451a2b);
+      --border-thumb: #612945;
+      --bg-in-cart: linear-gradient(135deg, #42192d, #4c1b30);
+      --border-in-cart: #fb7185;
+      --shadow-in-cart: rgba(251, 113, 133, 0.2);
+      --bg-code: #3d1d2e;
+      --border-code: #662b49;
+      --text-code: #f9a8d4;
+      --border-color: #402433;
+      --text-main: #fdf2f8;
+      --text-muted: #c4a3b3;
+      --tg-header: #831843;
+      --tg-bg: #190e14;
+    }
+
+    /* ========================================================= */
+    /* THEME 5: KHMER NEW YEAR / CHOUL CHNAM THMEY               */
+    /* ========================================================= */
+    html[data-theme="kny"] {
+      --primary: #1e3a8a;
+      --primary-deep: #172554;
+      --accent: #d97706;
+      --accent-dark: #b45309;
+      --highlight: #eab308;
+      --highlight-soft: #fef08a;
+
+      --topbar-bg: linear-gradient(135deg, #1e3a8a, #172554);
+      --topbar-text: #ffffff;
+      --topbar-sub: #fde047;
+      --topbar-strip: repeating-linear-gradient(
+        90deg,
+        #eab308,
+        #eab308 10px,
+        #ffffff 10px,
+        #ffffff 16px,
+        #2563eb 16px,
+        #2563eb 26px
+      );
+
+      --logo-bg: linear-gradient(135deg, #eab308, #ca8a04);
+      --logo-border: #fef9c3;
+      --badge-corner: "🌼";
+
+      --bg-page: #fdfbf6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eff6ff;
+      --bg-input: #f8fafc;
+      --bg-thumb: linear-gradient(135deg, #fef9c3, #dbeafe);
+      --border-thumb: #fde047;
+      --bg-in-cart: linear-gradient(135deg, #fefce8, #eff6ff);
+      --border-in-cart: #d97706;
+      --shadow-in-cart: rgba(217, 119, 6, 0.16);
+      --bg-code: #eff6ff;
+      --border-code: #bfdbfe;
+      --text-code: #1e3a8a;
+
+      --border-color: #e6e2d6;
+      --text-main: #172033;
+      --text-muted: #64748b;
+      --particle-color: #eab308;
+      --particle-opacity: 0.5;
+
+      --tg-header: #1e3a8a;
+      --tg-bg: #fdfbf6;
+    }
+
+    html[data-theme="kny"][data-mode="dark"] {
+      --bg-page: #0c1324;
+      --bg-surface: #131e36;
+      --bg-subtle: #1c2b4a;
+      --bg-input: #182540;
+      --bg-thumb: linear-gradient(135deg, #1d2c4d, #362c14);
+      --border-thumb: #2b4170;
+      --bg-in-cart: linear-gradient(135deg, #1e2d4f, #382c12);
+      --border-in-cart: #facc15;
+      --shadow-in-cart: rgba(250, 204, 21, 0.2);
+      --bg-code: #1b2b4d;
+      --border-code: #2c4478;
+      --text-code: #93c5fd;
+      --border-color: #243659;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --tg-header: #172554;
+      --tg-bg: #0c1324;
+    }
+
+    /* ========================================================= */
+    /* THEME 6: PCHUM BEN DAY (SACRED LOTUS GOLD, AMBER & SAND)  */
+    /* ========================================================= */
+    html[data-theme="pchumben"] {
+      --primary: #78350f;
+      --primary-deep: #451a03;
+      --accent: #c2410c;
+      --accent-dark: #9a3412;
+      --highlight: #d97706;
+      --highlight-soft: #fde68a;
+
+      --topbar-bg: linear-gradient(135deg, #92400e, #5c2808);
+      --topbar-text: #ffffff;
+      --topbar-sub: #fde68a;
+      --topbar-strip: repeating-linear-gradient(
+        -45deg,
+        #f59e0b,
+        #f59e0b 10px,
+        #fef3c7 10px,
+        #fef3c7 18px,
+        #c2410c 18px,
+        #c2410c 28px
+      );
+
+      --logo-bg: linear-gradient(135deg, #ea580c, #9a3412);
+      --logo-border: #fde68a;
+      --badge-corner: "🪷";
+
+      --bg-page: #fcf9f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #fef3c7;
+      --bg-input: #faf5eb;
+      --bg-thumb: linear-gradient(135deg, #fef3c7, #fce7f3);
+      --border-thumb: #fcd34d;
+      --bg-in-cart: linear-gradient(135deg, #fffbeb, #ffedd5);
+      --border-in-cart: #c2410c;
+      --shadow-in-cart: rgba(194, 65, 12, 0.14);
+      --bg-code: #fef3c7;
+      --border-code: #fcd34d;
+      --text-code: #78350f;
+
+      --border-color: #ebe2d3;
+      --text-main: #291d12;
+      --text-muted: #786858;
+      --particle-color: #ec4899;
+      --particle-opacity: 0.42;
+
+      --tg-header: #78350f;
+      --tg-bg: #fcf9f2;
+    }
+
+    html[data-theme="pchumben"][data-mode="dark"] {
+      --bg-page: #17110b;
+      --bg-surface: #241b12;
+      --bg-subtle: #332619;
+      --bg-input: #2c2116;
+      --bg-thumb: linear-gradient(135deg, #382817, #3b1e2c);
+      --border-thumb: #593f24;
+      --bg-in-cart: linear-gradient(135deg, #3d2814, #452414);
+      --border-in-cart: #f59e0b;
+      --shadow-in-cart: rgba(245, 158, 11, 0.18);
+      --bg-code: #382817;
+      --border-code: #5e4326;
+      --text-code: #fcd34d;
+      --border-color: #3d2e20;
+      --text-main: #faf6f0;
+      --text-muted: #b8a898;
+      --tg-header: #5c2808;
+      --tg-bg: #17110b;
+    }
+
+    /* ========================================================= */
+    /* THEME 7: WATER FESTIVAL / BON OM TOUK                     */
+    /* ========================================================= */
+    html[data-theme="waterfestival"] {
+      --primary: #0f3d5e;
+      --primary-deep: #09273d;
+      --accent: #0d9488;
+      --accent-dark: #0f766e;
+      --highlight: #f59e0b;
+      --highlight-soft: #fde68a;
+
+      --topbar-bg: linear-gradient(135deg, #0f3d5e, #082438);
+      --topbar-text: #ffffff;
+      --topbar-sub: #fde68a;
+      --topbar-strip: repeating-linear-gradient(
+        90deg,
+        #14b8a6,
+        #14b8a6 10px,
+        #fde047 10px,
+        #fde047 18px,
+        #0284c7 18px,
+        #0284c7 28px
+      );
+
+      --logo-bg: linear-gradient(135deg, #0d9488, #0f766e);
+      --logo-border: #fde68a;
+      --badge-corner: "🛶";
+
+      --bg-page: #f5f9fc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ecfeff;
+      --bg-input: #f0f9ff;
+      --bg-thumb: linear-gradient(135deg, #ccfbf1, #fef9c3);
+      --border-thumb: #99f6e4;
+      --bg-in-cart: linear-gradient(135deg, #f0fdfa, #fefce8);
+      --border-in-cart: #0d9488;
+      --shadow-in-cart: rgba(13, 148, 136, 0.15);
+      --bg-code: #ecfeff;
+      --border-code: #a5f3fc;
+      --text-code: #0f3d5e;
+
+      --border-color: #dce7ef;
+      --text-main: #0f2332;
+      --text-muted: #5b7282;
+      --particle-color: #f59e0b;
+      --particle-opacity: 0.48;
+
+      --tg-header: #0f3d5e;
+      --tg-bg: #f5f9fc;
+    }
+
+    html[data-theme="waterfestival"][data-mode="dark"] {
+      --bg-page: #08141f;
+      --bg-surface: #0f2233;
+      --bg-subtle: #163147;
+      --bg-input: #132a3d;
+      --bg-thumb: linear-gradient(135deg, #13383a, #2e2914);
+      --border-thumb: #1f5457;
+      --bg-in-cart: linear-gradient(135deg, #12383b, #302b14);
+      --border-in-cart: #2dd4bf;
+      --shadow-in-cart: rgba(45, 212, 191, 0.18);
+      --bg-code: #143342;
+      --border-code: #215269;
+      --text-code: #5eead4;
+      --border-color: #1d3952;
+      --text-main: #f0f9ff;
+      --text-muted: #8ea9bd;
+      --tg-header: #082438;
+      --tg-bg: #08141f;
+    }
+
+    /* ========================================================= */
+    /* GLOBAL RESET & VIEWPORT SHELL                             */
+    /* ========================================================= */
     * {
       box-sizing: border-box;
       font-family: 'Kantumruy Pro', sans-serif;
@@ -36,7 +519,7 @@
     }
 
     html, body {
-      background-color: var(--snow-bg);
+      background-color: var(--bg-page);
       color: var(--text-main);
       display: flex;
       flex-direction: column;
@@ -44,12 +527,13 @@
       height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     /* ========================================================= */
-    /* LIGHTWEIGHT NON-BLOCKING FALLING SNOW OVERLAY             */
+    /* LIGHTWEIGHT NON-BLOCKING AMBIENT PARTICLE OVERLAY         */
     /* ========================================================= */
-    .snow-layer {
+    .ambient-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -57,50 +541,50 @@
       overflow: hidden;
     }
 
-    .snowflake {
+    .ambient-particle {
       position: absolute;
-      top: -24px;
-      color: #cbd5e1;
-      opacity: 0.55;
+      top: -28px;
+      color: var(--particle-color);
+      opacity: var(--particle-opacity);
       font-size: 13px;
       user-select: none;
-      animation: snowfall linear infinite;
+      animation: particleDrift linear infinite;
     }
 
-    .snowflake:nth-child(1)  { left: 6%;  animation-duration: 9s;  animation-delay: 0s;   font-size: 11px; }
-    .snowflake:nth-child(2)  { left: 16%; animation-duration: 12s; animation-delay: 2s;   font-size: 14px; color: #94a3b8; }
-    .snowflake:nth-child(3)  { left: 28%; animation-duration: 10s; animation-delay: 4s;   font-size: 10px; }
-    .snowflake:nth-child(4)  { left: 41%; animation-duration: 13s; animation-delay: 1s;   font-size: 15px; }
-    .snowflake:nth-child(5)  { left: 54%; animation-duration: 9.5s;animation-delay: 3s;   font-size: 12px; color: #94a3b8; }
-    .snowflake:nth-child(6)  { left: 67%; animation-duration: 11.5s;animation-delay: 0.5s;font-size: 13px; }
-    .snowflake:nth-child(7)  { left: 79%; animation-duration: 10.5s;animation-delay: 2.5s;font-size: 11px; }
-    .snowflake:nth-child(8)  { left: 91%; animation-duration: 12.5s;animation-delay: 1.5s;font-size: 14px; }
+    .ambient-particle:nth-child(1)  { left: 6%;  animation-duration: 9s;   animation-delay: 0s;   font-size: 11px; }
+    .ambient-particle:nth-child(2)  { left: 16%; animation-duration: 12s;  animation-delay: 2s;   font-size: 14px; }
+    .ambient-particle:nth-child(3)  { left: 28%; animation-duration: 10s;  animation-delay: 4s;   font-size: 10px; }
+    .ambient-particle:nth-child(4)  { left: 41%; animation-duration: 13s;  animation-delay: 1s;   font-size: 15px; }
+    .ambient-particle:nth-child(5)  { left: 54%; animation-duration: 9.5s; animation-delay: 3s;   font-size: 12px; }
+    .ambient-particle:nth-child(6)  { left: 67%; animation-duration: 11.5s;animation-delay: 0.5s; font-size: 13px; }
+    .ambient-particle:nth-child(7)  { left: 79%; animation-duration: 10.5s;animation-delay: 2.5s; font-size: 11px; }
+    .ambient-particle:nth-child(8)  { left: 91%; animation-duration: 12.5s;animation-delay: 1.5s; font-size: 14px; }
 
-    @keyframes snowfall {
-      0%   { transform: translateY(-24px) translateX(0px) rotate(0deg); }
+    @keyframes particleDrift {
+      0%   { transform: translateY(-28px) translateX(0px) rotate(0deg); }
       50%  { transform: translateY(50vh) translateX(12px) rotate(180deg); }
       100% { transform: translateY(105vh) translateX(-8px) rotate(360deg); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .snow-layer { display: none; }
+      .ambient-layer { display: none; }
     }
 
     /* ========================================================= */
-    /* FESTIVE TOP BAR & CANDY-CANE ACCENT                       */
+    /* DYNAMIC TOP BAR & THEME DECORATIVE STRIP                  */
     /* ========================================================= */
     .brand-topbar {
-      background: linear-gradient(135deg, var(--pine), #0f3524);
-      color: #ffffff;
-      padding: 9px 12px 11px;
+      background: var(--topbar-bg);
+      color: var(--topbar-text);
+      padding: 9px 12px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
       z-index: 20;
       position: relative;
-      box-shadow: 0 2px 10px rgba(20, 69, 47, 0.25);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
     }
 
     .brand-topbar::after {
@@ -110,21 +594,13 @@
       right: 0;
       bottom: 0;
       height: 3px;
-      background: repeating-linear-gradient(
-        -45deg,
-        #dc2626,
-        #dc2626 8px,
-        #ffffff 8px,
-        #ffffff 16px,
-        #16a34a 16px,
-        #16a34a 24px
-      );
+      background: var(--topbar-strip);
     }
 
     .brand-title-wrap {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
     }
 
@@ -132,8 +608,8 @@
       width: 32px;
       height: 32px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--cranberry), var(--cranberry-dark));
-      border: 1.5px solid var(--gold-light);
+      background: var(--logo-bg);
+      border: 1.5px solid var(--logo-border);
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -145,7 +621,7 @@
     }
 
     .brand-logo::after {
-      content: "🎅";
+      content: var(--badge-corner);
       position: absolute;
       top: -8px;
       right: -6px;
@@ -154,17 +630,50 @@
     }
 
     .brand-name {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.3px;
       line-height: 1.15;
-      color: #ffffff;
+      color: var(--topbar-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand-sub {
       font-size: 10px;
-      color: var(--gold-light);
+      color: var(--topbar-sub);
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mode-toggle-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .mode-toggle-btn:active {
+      transform: scale(0.92);
     }
 
     .store-tabs {
@@ -174,12 +683,12 @@
       border-radius: 10px;
       gap: 2px;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .store-tab {
-      padding: 5px 10px;
-      font-size: 11.5px;
+      padding: 5px 9px;
+      font-size: 11px;
       font-weight: 700;
       color: #f3f4f6;
       background: transparent;
@@ -187,10 +696,11 @@
       border-radius: 8px;
       cursor: pointer;
       transition: all 0.18s ease;
+      white-space: nowrap;
     }
 
     .store-tab.active {
-      background: var(--cranberry);
+      background: var(--accent);
       color: #ffffff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
@@ -204,11 +714,11 @@
       justify-content: space-between;
       gap: 8px;
       padding: 5px 12px;
-      background: #fef2f2;
-      border-bottom: 1px solid #fecaca;
-      color: #991b1b;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+      color: var(--accent);
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       flex-shrink: 0;
     }
 
@@ -223,9 +733,9 @@
       flex-shrink: 0;
       padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid #dc2626;
-      background: #ffffff;
-      color: #b91c1c;
+      border: 1px solid var(--accent);
+      background: var(--bg-surface);
+      color: var(--accent);
       font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
@@ -235,9 +745,9 @@
     /* SINGLE-ROW SEARCH + TAG FILTER TOGGLE                     */
     /* ========================================================= */
     .header-container {
-      background: #ffffff;
+      background: var(--bg-surface);
       padding: 7px 12px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       gap: 7px;
@@ -263,25 +773,29 @@
     .input-box {
       width: 100%;
       padding: 8px 30px 8px 32px;
-      border: 1.5px solid #e5e7eb;
+      border: 1.5px solid var(--border-color);
       border-radius: 10px;
       font-size: 13px;
       font-weight: 500;
-      background: #f9fafb;
+      background: var(--bg-input);
       color: var(--text-main);
       outline: none;
       transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
     }
 
+    .input-box::placeholder {
+      color: var(--text-muted);
+    }
+
     .input-box:focus {
-      border-color: var(--pine);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(20, 69, 47, 0.14);
+      border-color: var(--primary);
+      background: var(--bg-surface);
+      box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.14);
     }
 
     .input-box.error {
       border-color: #dc2626 !important;
-      background-color: #fef2f2 !important;
+      background-color: rgba(220, 38, 38, 0.08) !important;
       box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
     }
 
@@ -292,8 +806,8 @@
       height: 20px;
       border-radius: 50%;
       border: none;
-      background: #e5e7eb;
-      color: #4b5563;
+      background: var(--border-color);
+      color: var(--text-main);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -309,9 +823,9 @@
       gap: 5px;
       padding: 8px 11px;
       border-radius: 10px;
-      border: 1.5px solid #e5e7eb;
-      background: #f9fafb;
-      color: #374151;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
@@ -319,14 +833,14 @@
     }
 
     .tag-drawer-btn.open {
-      background: #f3f4f6;
-      border-color: #d1d5db;
+      background: var(--bg-subtle);
+      border-color: var(--primary);
     }
 
     .tag-drawer-btn.has-filter {
-      background: var(--cranberry);
+      background: var(--accent);
       color: #ffffff;
-      border-color: var(--cranberry-dark);
+      border-color: var(--accent-dark);
     }
 
     /* ========================================================= */
@@ -337,8 +851,8 @@
       gap: 6px;
       overflow-x: auto;
       padding: 6px 12px;
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
       flex-shrink: 0;
@@ -353,9 +867,9 @@
       gap: 5px;
       padding: 5px 11px;
       border-radius: 999px;
-      border: 1px solid #e5e7eb;
-      background: #f3f4f6;
-      color: #374151;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -366,21 +880,21 @@
       font-size: 10px;
       padding: 1px 5px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.07);
+      background: rgba(128, 128, 128, 0.15);
       color: inherit;
     }
 
     .cat-pill.active {
-      background: var(--pine);
-      color: var(--gold-light);
-      border-color: var(--pine);
+      background: var(--primary);
+      color: var(--highlight-soft);
+      border-color: var(--primary);
       font-weight: 700;
-      box-shadow: 0 2px 6px rgba(20, 69, 47, 0.22);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
 
     .cat-pill.active .cat-count {
-      background: rgba(253, 224, 71, 0.2);
-      color: var(--gold-light);
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--highlight-soft);
     }
 
     .tag-filter-bar {
@@ -388,8 +902,8 @@
       gap: 6px;
       overflow-x: auto;
       padding: 6px 12px;
-      background: #f4f7f5;
-      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
       flex-shrink: 0;
@@ -408,9 +922,9 @@
       gap: 4px;
       padding: 4px 10px;
       border-radius: 999px;
-      border: 1px solid #d1d5db;
-      background: #ffffff;
-      color: #4b5563;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
@@ -423,9 +937,9 @@
     }
 
     .tag-filter-chip.active {
-      background: var(--cranberry);
+      background: var(--accent);
       color: #ffffff;
-      border-color: var(--cranberry-dark);
+      border-color: var(--accent-dark);
       font-weight: 700;
     }
 
@@ -462,7 +976,7 @@
     }
 
     .tag-pill.tag-selected-ring {
-      outline: 2px solid var(--pine);
+      outline: 2px solid var(--primary);
       outline-offset: 1px;
     }
 
@@ -472,7 +986,7 @@
       width: 20px;
       padding: 0;
       margin-left: -4px;
-      border: 1.5px solid #ffffff;
+      border: 1.5px solid var(--bg-surface);
     }
 
     .product-tags:not(.expanded) .tag-pill:not(:first-child) .tag-text { display: none; }
@@ -578,7 +1092,7 @@
     .category-section-title {
       font-size: 13px;
       font-weight: 700;
-      color: var(--pine);
+      color: var(--accent);
       text-transform: uppercase;
       letter-spacing: 0.4px;
       padding: 6px 4px 2px;
@@ -587,16 +1101,11 @@
       gap: 8px;
     }
 
-    .category-section-title::before {
-      content: "🎄";
-      font-size: 13px;
-    }
-
     .category-section-title::after {
       content: "";
       flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, #cbd5e1, transparent);
+      background: linear-gradient(90deg, var(--border-color), transparent);
     }
 
     .menu-item {
@@ -604,31 +1113,31 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: var(--card-bg);
-      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
       border-radius: 14px;
       padding: 9px 11px;
-      box-shadow: 0 2px 6px rgba(20, 69, 47, 0.04);
-      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
 
     .menu-item.in-cart {
-      background: linear-gradient(135deg, #fffbeb, #fef9c3);
-      border-color: var(--cranberry);
-      box-shadow: 0 3px 10px rgba(185, 28, 28, 0.14);
+      background: var(--bg-in-cart);
+      border-color: var(--border-in-cart);
+      box-shadow: 0 3px 10px var(--shadow-in-cart);
     }
 
     .menu-item.out-of-stock {
-      opacity: 0.68;
-      background-color: #f3f4f6;
+      opacity: 0.58;
+      background: var(--bg-subtle);
     }
 
     .item-thumb-wrap {
       width: 58px;
       height: 58px;
       border-radius: 11px;
-      background: linear-gradient(135deg, #f0fdf4, #fef3c7);
-      border: 1px solid #d1fae5;
+      background: var(--bg-thumb);
+      border: 1px solid var(--border-thumb);
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -673,9 +1182,9 @@
     .item-code {
       font-size: 11px;
       font-weight: 600;
-      color: var(--pine);
-      background: #ecfdf5;
-      border: 1px solid #d1fae5;
+      color: var(--text-code);
+      background: var(--bg-code);
+      border: 1px solid var(--border-code);
       padding: 1px 6px;
       border-radius: 5px;
     }
@@ -687,8 +1196,8 @@
       font-size: 10.5px;
       font-weight: 700;
       color: #dc2626;
-      background-color: #fee2e2;
-      border: 1px solid #fca5a5;
+      background-color: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(220, 38, 38, 0.35);
       border-radius: 6px;
     }
 
@@ -696,16 +1205,16 @@
     .qty-controls {
       display: flex;
       align-items: center;
-      background: #f3f4f6;
-      border: 1px solid #e5e7eb;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 999px;
       padding: 2px;
       flex-shrink: 0;
     }
 
     .menu-item.in-cart .qty-controls {
-      background: #ffffff;
-      border-color: var(--cranberry);
+      background: var(--bg-surface);
+      border-color: var(--border-in-cart);
     }
 
     .qty-controls.disabled-controls {
@@ -734,18 +1243,18 @@
     .qty-btn:active:not(:disabled) { transform: scale(0.9); }
 
     .btn-plus {
-      background: var(--pine);
+      background: var(--primary);
       color: #ffffff;
     }
 
     .btn-minus {
-      background: #fee2e2;
-      color: #dc2626;
+      background: rgba(220, 38, 38, 0.14);
+      color: #ef4444;
     }
 
     .btn-minus:disabled {
-      background: #e5e7eb;
-      color: #9ca3af;
+      background: var(--border-color);
+      color: var(--text-muted);
       opacity: 0.55;
       cursor: default;
     }
@@ -763,7 +1272,7 @@
     }
 
     .qty-input:focus {
-      background: #fef9c3;
+      background: var(--bg-code);
       border-radius: 6px;
     }
 
@@ -777,15 +1286,15 @@
     /* FLOATING CHECKOUT FOOTER BAR                              */
     /* ========================================================= */
     .footer-bar {
-      background: #ffffff;
-      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
       padding: 9px 14px;
       padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px));
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      box-shadow: 0 -4px 16px rgba(20, 69, 47, 0.08);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
       z-index: 15;
       flex-shrink: 0;
     }
@@ -800,9 +1309,9 @@
       width: 36px;
       height: 36px;
       border-radius: 11px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: var(--cranberry);
+      background: var(--bg-code);
+      border: 1px solid var(--border-code);
+      color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -824,23 +1333,23 @@
     }
 
     .checkout-btn {
-      background: linear-gradient(135deg, #dc2626, #991b1b);
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #ffffff;
-      border: 1px solid rgba(253, 224, 71, 0.45);
-      padding: 11px 22px;
+      border: 1px solid rgba(253, 224, 71, 0.4);
+      padding: 11px 20px;
       border-radius: 13px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
       transition: transform 0.12s ease, opacity 0.2s ease;
     }
 
     .checkout-btn:active:not(:disabled) { transform: scale(0.97); }
 
     .checkout-btn:disabled {
-      background: #e5e7eb;
-      color: #9ca3af;
+      background: var(--border-color);
+      color: var(--text-muted);
       border-color: transparent;
       box-shadow: none;
       cursor: not-allowed;
@@ -852,7 +1361,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 35, 24, 0.58);
+      background: rgba(0, 0, 0, 0.62);
       backdrop-filter: blur(2px);
       display: flex;
       justify-content: center;
@@ -861,19 +1370,20 @@
     }
 
     .modal-card {
-      background: #ffffff;
+      background: var(--bg-surface);
+      color: var(--text-main);
       width: 100%;
       max-width: 520px;
       border-radius: 22px 22px 0 0;
       padding: 14px 16px 20px;
       padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.3);
       max-height: 88vh;
       max-height: 88dvh;
       display: flex;
       flex-direction: column;
       animation: sheetSlideUp 0.22s ease-out;
-      border-top: 4px solid var(--cranberry);
+      border-top: 4px solid var(--accent);
     }
 
     @keyframes sheetSlideUp {
@@ -885,7 +1395,7 @@
       width: 38px;
       height: 4px;
       border-radius: 99px;
-      background: #d1d5db;
+      background: var(--border-color);
       margin: 0 auto 10px;
     }
 
@@ -893,13 +1403,13 @@
       font-size: 16.5px;
       font-weight: 700;
       text-align: center;
-      color: var(--pine);
+      color: var(--text-main);
       margin-bottom: 10px;
     }
 
     .modal-customer-box {
-      background: #f0fdf4;
-      border: 1.5px solid #86efac;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-code);
       border-radius: 13px;
       padding: 10px 12px;
       margin-bottom: 10px;
@@ -909,13 +1419,13 @@
       display: block;
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--pine);
+      color: var(--accent);
       margin-bottom: 5px;
     }
 
     .modal-customer-box .input-box {
-      background: #ffffff;
-      border-color: #22c55e;
+      background: var(--bg-surface);
+      border-color: var(--primary);
       font-size: 14px;
       padding: 10px 12px 10px 34px;
     }
@@ -923,8 +1433,8 @@
     .modal-items-container {
       flex: 1;
       overflow-y: auto;
-      border-top: 1px dashed #d1d5db;
-      border-bottom: 1px dashed #d1d5db;
+      border-top: 1px dashed var(--border-color);
+      border-bottom: 1px dashed var(--border-color);
       padding: 4px 0;
       margin-bottom: 12px;
     }
@@ -935,7 +1445,7 @@
       align-items: center;
       gap: 10px;
       padding: 8px 0;
-      border-bottom: 1px solid #f3f4f6;
+      border-bottom: 1px solid var(--border-color);
     }
 
     .modal-item-name {
@@ -952,9 +1462,9 @@
 
     .btn-close {
       flex: 1;
-      background: #f3f4f6;
+      background: var(--bg-subtle);
       color: var(--text-main);
-      border: 1px solid #e5e7eb;
+      border: 1px solid var(--border-color);
       padding: 12px 10px;
       border-radius: 13px;
       font-size: 14px;
@@ -964,15 +1474,15 @@
 
     .btn-confirm {
       flex: 1.35;
-      background: linear-gradient(135deg, #16a34a, var(--pine));
+      background: linear-gradient(135deg, var(--primary), var(--primary-deep));
       color: #ffffff;
-      border: none;
+      border: 1px solid var(--highlight);
       padding: 12px 10px;
       border-radius: 13px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(20, 69, 47, 0.3);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
     }
 
     .btn-confirm:disabled, .btn-close:disabled {
@@ -1008,8 +1518,8 @@
       .sidebar {
         display: block;
         width: 230px;
-        background: #ffffff;
-        border-right: 1px solid var(--border);
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border-color);
         overflow-y: auto;
         flex-shrink: 0;
         padding: 12px 10px;
@@ -1020,7 +1530,7 @@
         margin-bottom: 5px;
         font-size: 14.5px;
         font-weight: 600;
-        color: #4b5563;
+        color: var(--text-muted);
         background: transparent;
         border: none;
         border-radius: 11px;
@@ -1031,8 +1541,8 @@
         align-items: center;
       }
       .cat-btn.active {
-        background: var(--pine);
-        color: var(--gold-light);
+        background: var(--primary);
+        color: var(--highlight-soft);
         font-weight: 700;
       }
       .menu-container {
@@ -1121,8 +1631,8 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      background-color: var(--pine);
-      border: 1.5px solid var(--gold-light);
+      background-color: var(--primary);
+      border: 1.5px solid var(--highlight-soft);
       color: #ffffff;
       padding: 10px 18px;
       border-radius: 999px;
@@ -1146,13 +1656,13 @@
       flex-direction: column;
       flex: 1;
       overflow: hidden;
-      background: var(--snow-bg);
+      background: var(--bg-page);
     }
 
     .history-filters {
       padding: 10px 14px;
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1166,27 +1676,31 @@
     .history-search {
       flex: 1;
       padding: 9px 12px;
-      border: 1.5px solid #e5e7eb;
+      border: 1.5px solid var(--border-color);
       border-radius: 10px;
       font-size: 13px;
+      background: var(--bg-input);
+      color: var(--text-main);
       outline: none;
     }
 
     .history-date {
       width: 100%;
       padding: 8px 10px;
-      border: 1.5px solid #e5e7eb;
+      border: 1.5px solid var(--border-color);
       border-radius: 10px;
       font-size: 13px;
-      background: #ffffff;
+      background: var(--bg-input);
+      color: var(--text-main);
       outline: none;
     }
 
     .btn-clear-date {
       padding: 8px 12px;
-      border: 1px solid #e5e7eb;
+      border: 1px solid var(--border-color);
       border-radius: 10px;
-      background: #f3f4f6;
+      background: var(--bg-subtle);
+      color: var(--text-main);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -1204,11 +1718,11 @@
     }
 
     .history-card {
-      background: #ffffff;
-      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
       border-radius: 15px;
       padding: 12px 14px;
-      box-shadow: 0 2px 6px rgba(20, 69, 47, 0.04);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
 
     .h-card-top {
@@ -1218,7 +1732,7 @@
       margin-bottom: 6px;
     }
 
-    .h-order-id { font-size: 15px; font-weight: 700; color: var(--pine); }
+    .h-order-id { font-size: 15px; font-weight: 700; color: var(--accent); }
 
     .h-status {
       font-size: 11px;
@@ -1235,8 +1749,8 @@
     .h-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
 
     .h-items-box {
-      background: #f9fafb;
-      border: 1px solid #f3f4f6;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 8px 10px;
       margin-bottom: 10px;
@@ -1250,7 +1764,7 @@
 
     .btn-reorder {
       width: 100%;
-      background: var(--cranberry);
+      background: var(--accent);
       color: #ffffff;
       border: none;
       padding: 10px;
@@ -1263,30 +1777,24 @@
 </head>
 <body>
 
-  <!-- Gentle Falling Snow Overlay (Zero Pointer Blocking) -->
-  <div class="snow-layer" aria-hidden="true">
-    <span class="snowflake">❄</span>
-    <span class="snowflake">❅</span>
-    <span class="snowflake">❄</span>
-    <span class="snowflake">❆</span>
-    <span class="snowflake">❄</span>
-    <span class="snowflake">❅</span>
-    <span class="snowflake">❄</span>
-    <span class="snowflake">❆</span>
-  </div>
+  <!-- Dynamic Theme Ambient Particle Overlay (Zero Pointer Blocking) -->
+  <div class="ambient-layer" id="ambient-layer" aria-hidden="true"></div>
 
-  <!-- Festive Brand Top Bar -->
+  <!-- Dynamic Brand Top Bar -->
   <header class="brand-topbar">
     <div class="brand-title-wrap">
-      <div class="brand-logo">🥐</div>
-      <div>
+      <div class="brand-logo" id="brand-logo-icon">🥐</div>
+      <div style="min-width:0;">
         <div class="brand-name">BAYON BAKERY</div>
-        <div class="brand-sub">🎄 Holiday Baking Edition</div>
+        <div class="brand-sub" id="brand-subtitle">✨ Fresh Artisan Baking</div>
       </div>
     </div>
-    <div class="store-tabs">
-      <button class="store-tab active" id="tab-store-menu" onclick="switchStoreTab('menu')">🎄 Menu</button>
-      <button class="store-tab" id="tab-store-history" onclick="switchStoreTab('history')">🎁 My Orders</button>
+    <div class="topbar-controls">
+      <button type="button" class="mode-toggle-btn" id="mode-toggle-btn" onclick="cycleColorMode()" title="Theme Appearance (Auto / Light / Dark)" aria-label="Switch Light or Dark Mode">🌓</button>
+      <div class="store-tabs">
+        <button class="store-tab active" id="tab-store-menu" onclick="switchStoreTab('menu')">✨ Menu</button>
+        <button class="store-tab" id="tab-store-history" onclick="switchStoreTab('history')">🧾 Orders</button>
+      </div>
     </div>
   </header>
 
@@ -1300,7 +1808,7 @@
     <!-- Restored Draft Indicator Banner -->
     <div id="draft-banner" class="draft-banner">
       <div class="draft-banner-text">
-        <span>🎄</span>
+        <span id="draft-banner-icon">✨</span>
         <span id="draft-banner-label">Draft order restored</span>
       </div>
       <button type="button" class="btn-clear-draft" onclick="discardDraftOrder()">Clear Draft</button>
@@ -1333,13 +1841,13 @@
     <!-- Floating Checkout Bar -->
     <div class="footer-bar">
       <div class="cart-summary-wrap">
-        <div class="bag-icon-box">🎁</div>
+        <div class="bag-icon-box" id="cart-bag-icon">🛍️</div>
         <div>
           <div class="cart-summary" id="cart-summary">0 Pieces</div>
-          <div class="cart-sub-summary" id="cart-sub-summary">Tap + to add festive treats</div>
+          <div class="cart-sub-summary" id="cart-sub-summary">Tap + to add fresh baked treats</div>
         </div>
       </div>
-      <button class="checkout-btn" id="submit-btn" onclick="openConfirmModal()" disabled>Review Order 🎄</button>
+      <button class="checkout-btn" id="submit-btn" onclick="openConfirmModal()" disabled>Review Order ✨</button>
     </div>
   </div>
 
@@ -1362,7 +1870,7 @@
       </div>
     </div>
     <div class="history-list" id="history-list-container">
-      <div style="text-align:center; padding: 40px; color:#6b7280;">❄️ Loading Order History...</div>
+      <div style="text-align:center; padding: 40px; color:var(--text-muted);">Loading Order History...</div>
     </div>
   </div>
 
@@ -1370,12 +1878,12 @@
   <div id="confirm-modal" class="modal-overlay" style="display: none;">
     <div class="modal-card">
       <div class="sheet-handle"></div>
-      <div class="modal-title">🎄 Review & Confirm Holiday Order</div>
+      <div class="modal-title" id="modal-review-title">✨ Review & Confirm Order</div>
       
       <div class="modal-customer-box">
         <label class="modal-customer-label" for="customer-name">Customer Name or Table / Branch *</label>
         <div class="input-wrap">
-          <span class="input-icon">🎅</span>
+          <span class="input-icon" id="modal-customer-icon">👤</span>
           <input type="text" id="customer-name" class="input-box" placeholder="Enter Your Name or Branch *" oninput="onCustomerNameInput()" onkeydown="handleCustomerNameKeydown(event)" />
         </div>
       </div>
@@ -1384,7 +1892,7 @@
 
       <div class="modal-actions">
         <button class="btn-close" id="modal-close-btn" onclick="closeConfirmModal()">➕ Add More</button>
-        <button class="btn-confirm" id="modal-submit-btn" onclick="confirmAndSubmitOrder()">🎁 Place Order</button>
+        <button class="btn-confirm" id="modal-submit-btn" onclick="confirmAndSubmitOrder()">✅ Place Order</button>
       </div>
     </div>
   </div>
@@ -1407,11 +1915,11 @@
 
     if (!initDataRaw) {
       document.body.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh;width:100%;padding:24px;text-align:center;font-family:sans-serif;background:#fbfaf6;color:#1c1917;">' +
-          '<div style="background:#fff;padding:28px 22px;border-radius:16px;border:1.5px solid #14452f;max-width:340px;">' +
-            '<div style="font-size:36px;margin-bottom:10px;">🎄</div>' +
-            '<h2 style="font-size:18px;margin-bottom:6px;color:#14452f;">Telegram Access Only</h2>' +
-            '<p style="font-size:13px;color:#6b7280;">Please open this store from the Bayon Bakery Telegram bot.</p>' +
+        '<div style="display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh;width:100%;padding:24px;text-align:center;font-family:sans-serif;background:#faf8f5;color:#1c1917;">' +
+          '<div style="background:#fff;padding:28px 22px;border-radius:16px;border:1.5px solid #292524;max-width:340px;">' +
+            '<div style="font-size:36px;margin-bottom:10px;">🥐</div>' +
+            '<h2 style="font-size:18px;margin-bottom:6px;color:#292524;">Telegram Access Only</h2>' +
+            '<p style="font-size:13px;color:#78716c;">Please open this store from the Bayon Bakery Telegram bot.</p>' +
           '</div>' +
         '</div>';
       throw new Error('Blocked non-Telegram browser');
@@ -1419,6 +1927,315 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const customerChatId = urlParams.get('chatId') || (tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : 'BLANK');
+
+    // =========================================================================
+    // 7-THEME REGISTRY + INDEPENDENT LIGHT / DARK / AUTO ENGINE
+    // =========================================================================
+    const STORE_THEMES = {
+      classic: {
+        subtitle: '✨ Fresh Artisan Baking',
+        logo: '🥐',
+        menuTab: '✨ Menu',
+        historyTab: '🧾 Orders',
+        allLabel: '✨ All Items',
+        sectionIcon: '🥐',
+        bagIcon: '🛍️',
+        checkoutBtn: 'Review Order ✨',
+        modalTitle: '✨ Review & Confirm Order',
+        customerIcon: '👤',
+        submitBtn: '✅ Place Order',
+        orderPrefix: '🧾',
+        reorderBtn: '🔄 Re-Order Items',
+        subPrompt: 'Tap + to add fresh baked treats',
+        particles: ['✨', '🥐', '🌾', '✨', '🥖', '✨', '🌾', '🥐']
+      },
+      christmas: {
+        subtitle: '🎄 Holiday Baking Edition',
+        logo: '🥐',
+        menuTab: '🎄 Menu',
+        historyTab: '🎁 My Orders',
+        allLabel: '🎄 All Items',
+        sectionIcon: '🎄',
+        bagIcon: '🎁',
+        checkoutBtn: 'Review Order 🎄',
+        modalTitle: '🎄 Review & Confirm Holiday Order',
+        customerIcon: '🎅',
+        submitBtn: '🎁 Place Order',
+        orderPrefix: '🎄',
+        reorderBtn: '🎁 Re-Order Items',
+        subPrompt: 'Tap + to add festive treats',
+        particles: ['❄', '❅', '❄', '❆', '❄', '❅', '❄', '❆']
+      },
+      cny: {
+        subtitle: '🏮 Happy Chinese New Year',
+        logo: '🥮',
+        menuTab: '🏮 Menu',
+        historyTab: '🧧 Orders',
+        allLabel: '🏮 All Items',
+        sectionIcon: '🏮',
+        bagIcon: '🧧',
+        checkoutBtn: 'Review Order 🧧',
+        modalTitle: '🏮 Review & Confirm Festive Order',
+        customerIcon: '🧧',
+        submitBtn: '🧧 Place Order',
+        orderPrefix: '🏮',
+        reorderBtn: '🧧 Re-Order Items',
+        subPrompt: 'Tap + to add auspicious treats',
+        particles: ['🏮', '✨', '🪙', '✨', '🏮', '✨', '🪙', '✨']
+      },
+      valentine: {
+        subtitle: '💝 Sweet Valentine Edition',
+        logo: '🧁',
+        menuTab: '💝 Menu',
+        historyTab: '💌 Orders',
+        allLabel: '💝 All Items',
+        sectionIcon: '💕',
+        bagIcon: '💝',
+        checkoutBtn: 'Review Order 💝',
+        modalTitle: '💝 Review & Confirm Sweet Order',
+        customerIcon: '💖',
+        submitBtn: '💝 Place Order',
+        orderPrefix: '💝',
+        reorderBtn: '💝 Re-Order Items',
+        subPrompt: 'Tap + to add sweet treats',
+        particles: ['💗', '💖', '💕', '🌸', '💗', '💖', '💕', '🌸']
+      },
+      kny: {
+        subtitle: '🌼 សួស្តីឆ្នាំថ្មី • Khmer New Year',
+        logo: '🥐',
+        menuTab: '🌼 Menu',
+        historyTab: '🎊 Orders',
+        allLabel: '🌼 All Items',
+        sectionIcon: '🌼',
+        bagIcon: '🧺',
+        checkoutBtn: 'Review Order 🌼',
+        modalTitle: '🌼 Review & Confirm New Year Order',
+        customerIcon: '🙏',
+        submitBtn: '🌼 Place Order',
+        orderPrefix: '🌼',
+        reorderBtn: '🌼 Re-Order Items',
+        subPrompt: 'Tap + to add festive treats',
+        particles: ['🌼', '✨', '🌸', '✨', '🌼', '✨', '🌸', '✨']
+      },
+      pchumben: {
+        subtitle: '🪷 រដូវបុណ្យភ្ជុំបិណ្ឌ • Pchum Ben',
+        logo: '🥮',
+        menuTab: '🪷 Menu',
+        historyTab: '🙏 Orders',
+        allLabel: '🪷 All Items',
+        sectionIcon: '🪷',
+        bagIcon: '🧺',
+        checkoutBtn: 'Review Order 🪷',
+        modalTitle: '🪷 Review & Confirm Pchum Ben Order',
+        customerIcon: '🙏',
+        submitBtn: '🪷 Place Order',
+        orderPrefix: '🪷',
+        reorderBtn: '🪷 Re-Order Items',
+        subPrompt: 'Tap + to add traditional treats',
+        particles: ['🪷', '✨', '🌼', '✨', '🪷', '✨', '🌼', '✨']
+      },
+      waterfestival: {
+        subtitle: '🛶 ព្រះរាជពិធីបុណ្យអុំទូក • Water Festival',
+        logo: '🥐',
+        menuTab: '🛶 Menu',
+        historyTab: '🏮 Orders',
+        allLabel: '🛶 All Items',
+        sectionIcon: '🏮',
+        bagIcon: '🛍️',
+        checkoutBtn: 'Review Order 🏮',
+        modalTitle: '🏮 Review & Confirm Festival Order',
+        customerIcon: '🌕',
+        submitBtn: '🏮 Place Order',
+        orderPrefix: '🏮',
+        reorderBtn: '🏮 Re-Order Items',
+        subPrompt: 'Tap + to add festival treats',
+        particles: ['🏮', '✨', '💧', '🌕', '🏮', '✨', '💧', '✨']
+      }
+    };
+
+    const THEME_CACHE_KEY = 'bayon_store_theme_v1';
+    const USER_MODE_OVERRIDE_KEY = 'bayon_user_color_mode_v1';
+    const SERVER_MODE_CACHE_KEY = 'bayon_server_color_mode_v1';
+
+    let activeThemeKey = 'classic';
+    let serverColorMode = 'auto'; // 'light' | 'dark' | 'auto'
+    let userColorModeOverride = null; // null | 'light' | 'dark' | 'auto'
+
+    function normalizeThemeKey(key) {
+      const k = String(key || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+      const aliases = {
+        classic: 'classic',
+        default: 'classic',
+        christmas: 'christmas',
+        xmas: 'christmas',
+        newyear: 'christmas',
+        cny: 'cny',
+        chinesenewyear: 'cny',
+        lunar: 'cny',
+        valentine: 'valentine',
+        valentines: 'valentine',
+        valentinesday: 'valentine',
+        kny: 'kny',
+        khmernewyear: 'kny',
+        choulchnamthmey: 'kny',
+        pchumben: 'pchumben',
+        pchumbenday: 'pchumben',
+        waterfestival: 'waterfestival',
+        bonomtouk: 'waterfestival'
+      };
+      return aliases[k] || 'classic';
+    }
+
+    function normalizeColorMode(mode) {
+      const m = String(mode || '').trim().toLowerCase();
+      if (m === 'light' || m === 'dark' || m === 'auto') return m;
+      return 'auto';
+    }
+
+    function resolveEffectiveColorMode() {
+      const preferred = userColorModeOverride || serverColorMode || 'auto';
+      if (preferred === 'light' || preferred === 'dark') return preferred;
+      if (tg && (tg.colorScheme === 'dark' || tg.colorScheme === 'light')) {
+        return tg.colorScheme;
+      }
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+      return 'light';
+    }
+
+    function syncTelegramChromeColors() {
+      if (!tg) return;
+      try {
+        const styles = getComputedStyle(document.documentElement);
+        const headerHex = styles.getPropertyValue('--tg-header').trim();
+        const bgHex = styles.getPropertyValue('--tg-bg').trim();
+        if (headerHex && typeof tg.setHeaderColor === 'function') {
+          tg.setHeaderColor(headerHex);
+        }
+        if (bgHex && typeof tg.setBackgroundColor === 'function') {
+          tg.setBackgroundColor(bgHex);
+        }
+      } catch (e) {}
+    }
+
+    function updateModeToggleButtonUI() {
+      const btn = document.getElementById('mode-toggle-btn');
+      if (!btn) return;
+      const activePref = userColorModeOverride || serverColorMode || 'auto';
+      if (activePref === 'light') {
+        btn.innerText = '☀️';
+        btn.title = 'Appearance: Light (Tap for Dark)';
+      } else if (activePref === 'dark') {
+        btn.innerText = '🌙';
+        btn.title = 'Appearance: Dark (Tap for Auto)';
+      } else {
+        btn.innerText = '🌓';
+        btn.title = 'Appearance: Auto Sync (Tap for Light)';
+      }
+    }
+
+    function applyStorefrontTheme(themeKey, modeOverride) {
+      activeThemeKey = normalizeThemeKey(themeKey);
+      if (modeOverride !== undefined) {
+        serverColorMode = normalizeColorMode(modeOverride);
+      }
+
+      const effectiveMode = resolveEffectiveColorMode();
+      const root = document.documentElement;
+      root.setAttribute('data-theme', activeThemeKey);
+      root.setAttribute('data-mode', effectiveMode);
+
+      const cfg = STORE_THEMES[activeThemeKey] || STORE_THEMES.classic;
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = val;
+      };
+
+      setTxt('brand-logo-icon', cfg.logo);
+      setTxt('brand-subtitle', cfg.subtitle);
+      setTxt('tab-store-menu', cfg.menuTab);
+      setTxt('tab-store-history', cfg.historyTab);
+      setTxt('draft-banner-icon', cfg.sectionIcon);
+      setTxt('cart-bag-icon', cfg.bagIcon);
+      setTxt('submit-btn', cfg.checkoutBtn);
+      setTxt('modal-review-title', cfg.modalTitle);
+      setTxt('modal-customer-icon', cfg.customerIcon);
+      setTxt('modal-submit-btn', cfg.submitBtn);
+
+      const ambientLayer = document.getElementById('ambient-layer');
+      if (ambientLayer) {
+        ambientLayer.innerHTML = cfg.particles
+          .map(p => `<span class="ambient-particle">${p}</span>`)
+          .join('');
+      }
+
+      updateModeToggleButtonUI();
+      syncTelegramChromeColors();
+    }
+
+    function cycleColorMode() {
+      const current = userColorModeOverride || serverColorMode || 'auto';
+      const next = current === 'auto' ? 'light' : (current === 'light' ? 'dark' : 'auto');
+      userColorModeOverride = next;
+      try {
+        localStorage.setItem(USER_MODE_OVERRIDE_KEY, next);
+      } catch (e) {}
+      applyStorefrontTheme(activeThemeKey);
+      showAlert(
+        next === 'light' ? '☀️ Light mode enabled' :
+        next === 'dark' ? '🌙 Dark mode enabled' :
+        '🌓 Auto theme sync enabled'
+      );
+    }
+
+    // Expose helper for live testing via console or parent frame
+    window.setStoreTheme = function(themeName, colorMode) {
+      if (colorMode) {
+        userColorModeOverride = normalizeColorMode(colorMode);
+        try { localStorage.setItem(USER_MODE_OVERRIDE_KEY, userColorModeOverride); } catch (e) {}
+      }
+      applyStorefrontTheme(themeName, colorMode);
+      renderCategories();
+      renderMenu();
+      updateCartSummary();
+    };
+
+    // Hydrate cached/URL theme & mode immediately before first paint
+    (function initInitialTheme() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_CACHE_KEY);
+        const savedServerMode = localStorage.getItem(SERVER_MODE_CACHE_KEY);
+        const savedUserMode = localStorage.getItem(USER_MODE_OVERRIDE_KEY);
+        if (savedTheme) activeThemeKey = normalizeThemeKey(savedTheme);
+        if (savedServerMode) serverColorMode = normalizeColorMode(savedServerMode);
+        if (savedUserMode) userColorModeOverride = normalizeColorMode(savedUserMode);
+      } catch (e) {}
+
+      const urlTheme = urlParams.get('theme');
+      const urlMode = urlParams.get('mode');
+      if (urlTheme) activeThemeKey = normalizeThemeKey(urlTheme);
+      if (urlMode) userColorModeOverride = normalizeColorMode(urlMode);
+
+      applyStorefrontTheme(activeThemeKey, serverColorMode);
+    })();
+
+    // Listen to Telegram & OS dark/light theme changes in real time
+    if (tg && typeof tg.onEvent === 'function') {
+      try {
+        tg.onEvent('themeChanged', function() {
+          applyStorefrontTheme(activeThemeKey);
+        });
+      } catch (e) {}
+    }
+    if (window.matchMedia) {
+      try {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function() {
+          applyStorefrontTheme(activeThemeKey);
+        });
+      } catch (e) {}
+    }
 
     const MENU_CACHE_KEY = 'bayon_store_menu_v3';
     const TAG_STYLES_CACHE_KEY = 'bayon_store_tag_styles_v3';
@@ -1751,7 +2568,7 @@
 
     async function loadUserOrderHistory() {
       const container = document.getElementById('history-list-container');
-      container.innerHTML = `<div style="text-align:center; padding: 40px; color:#6b7280;">❄️ Loading your past orders...</div>`;
+      container.innerHTML = `<div style="text-align:center; padding: 40px; color:var(--text-muted);">Loading your past orders...</div>`;
     
       const fromDate = document.getElementById('history-from-date')?.value || '';
       const toDate = document.getElementById('history-to-date')?.value || '';
@@ -1798,8 +2615,8 @@
       const fromEl = document.getElementById('history-from-date');
       const toEl = document.getElementById('history-to-date');
       const query = document.getElementById('history-search-input').value.trim().toLowerCase();
+      const cfg = STORE_THEMES[activeThemeKey] || STORE_THEMES.classic;
 
-      // If user types an Order ID / keyword while restricted to today's date, auto-load all dates once
       if (query && (fromEl.value || toEl.value) && !isSearchBypassingDate) {
         isSearchBypassingDate = true;
         fromEl.value = '';
@@ -1827,7 +2644,7 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding: 40px; color:#6b7280;">❄️ No matching orders found.</div>`;
+        container.innerHTML = `<div style="text-align:center; padding: 40px; color:var(--text-muted);">No matching orders found.</div>`;
         return;
       }
 
@@ -1836,16 +2653,16 @@
         const itemsHtml = ord.items.length > 0
           ? ord.items.map(it => `
               <div class="h-item-row">
-                <span>${escapeHtmlStr(it.desc)} <span style="color:#6b7280; font-size:11px;">(${escapeHtmlStr(it.code)})</span></span>
+                <span>${escapeHtmlStr(it.desc)} <span style="color:var(--text-muted); font-size:11px;">(${escapeHtmlStr(it.code)})</span></span>
                 <strong>${it.qty}x</strong>
               </div>
             `).join('')
-          : `<div style="color:#6b7280; font-size:12px;">No item details recorded</div>`;
+          : `<div style="color:var(--text-muted); font-size:12px;">No item details recorded</div>`;
 
         return `
           <div class="history-card">
             <div class="h-card-top">
-              <span class="h-order-id">🎄 ${escapeHtmlStr(ord.orderId)}</span>
+              <span class="h-order-id">${cfg.orderPrefix} ${escapeHtmlStr(ord.orderId)}</span>
               <span class="h-status ${escapeHtmlStr(ord.status)}">${escapeHtmlStr(ord.status)}</span>
             </div>
             <div class="h-meta">
@@ -1854,7 +2671,7 @@
             <div class="h-items-box">
               ${itemsHtml}
             </div>
-            ${ord.items.length > 0 ? `<button class="btn-reorder" onclick="reorderPastOrder('${escapeHtmlStr(ord.orderId)}')">🎁 Re-Order Items</button>` : ''}
+            ${ord.items.length > 0 ? `<button class="btn-reorder" onclick="reorderPastOrder('${escapeHtmlStr(ord.orderId)}')">${cfg.reorderBtn}</button>` : ''}
           </div>
         `;
       }).join('');
@@ -2003,14 +2820,15 @@
       renderCategories();
 
       if (menuItems.length === 0) {
+        const cfg = STORE_THEMES[activeThemeKey] || STORE_THEMES.classic;
         document.getElementById('menu-container').innerHTML =
-          `<div style="text-align:center; padding: 48px 10px; color: #6b7280; font-weight:600;">🎄 Loading Holiday Bakery Menu...</div>`;
+          `<div style="text-align:center; padding: 48px 10px; color: var(--text-muted); font-weight:600;">${cfg.logo} Loading Bakery Menu...</div>`;
       } else {
         renderMenu();
       }
       updateCartSummary();
 
-      // Fetch live Menu & Tag Styles from Google Apps Script with initData
+      // Fetch live Menu, Tag Styles & Active Theme Config from Google Apps Script
       fetch(`${GAS_API_URL}?action=get_storefront&initData=${encodeURIComponent(initDataRaw)}`)
         .then(res => res.json())
         .then(data => {
@@ -2019,6 +2837,17 @@
               showAlert("⚠️ " + data.error);
             }
             return;
+          }
+
+          // Sync server-configured storefront theme & color mode (unless overridden via URL)
+          if (data.theme || data.colorMode) {
+            const nextTheme = urlParams.get('theme') || data.theme || activeThemeKey;
+            const nextServerMode = data.colorMode ? normalizeColorMode(data.colorMode) : serverColorMode;
+            try {
+              if (data.theme) localStorage.setItem(THEME_CACHE_KEY, normalizeThemeKey(data.theme));
+              if (data.colorMode) localStorage.setItem(SERVER_MODE_CACHE_KEY, nextServerMode);
+            } catch (e) {}
+            applyStorefrontTheme(nextTheme, nextServerMode);
           }
 
           if (data.tagStyles && typeof data.tagStyles === 'object') {
@@ -2065,6 +2894,7 @@
     function renderCategories() {
       const sidebar = document.getElementById('sidebar');
       const pillsBar = document.getElementById('categoryPillsBar');
+      const cfg = STORE_THEMES[activeThemeKey] || STORE_THEMES.classic;
       
       const catMap = {};
       const catCounts = { ALL: menuItems.length };
@@ -2080,7 +2910,7 @@
 
       if (sidebar) {
         sidebar.innerHTML = categories.map(cat => {
-          const label = cat === 'ALL' ? '🎄 All Items' : cat;
+          const label = cat === 'ALL' ? cfg.allLabel : cat;
           return `
             <button class="cat-btn ${cat === selectedCategory ? 'active' : ''}" tabindex="-1" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">
               <span>${escapeHtmlStr(label)}</span>
@@ -2092,7 +2922,7 @@
 
       if (pillsBar) {
         pillsBar.innerHTML = categories.map(cat => {
-          const label = cat === 'ALL' ? '🎄 All Items' : cat;
+          const label = cat === 'ALL' ? cfg.allLabel : cat;
           return `
             <button class="cat-pill ${cat === selectedCategory ? 'active' : ''}" tabindex="-1" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">
               <span>${escapeHtmlStr(label)}</span>
@@ -2129,6 +2959,7 @@
 
     function renderMenu() {
       const container = document.getElementById('menu-container');
+      const cfg = STORE_THEMES[activeThemeKey] || STORE_THEMES.classic;
 
       const filtered = menuItems.filter(item => {
         const matchesCat = (selectedCategory === 'ALL' || item.category === selectedCategory);
@@ -2141,7 +2972,7 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding: 48px 10px; color: #6b7280; font-weight:600;">❄️ No items match your filter</div>`;
+        container.innerHTML = `<div style="text-align:center; padding: 48px 10px; color: var(--text-muted); font-weight:600;">No items match your filter</div>`;
         return;
       }
 
@@ -2154,7 +2985,7 @@
 
         let html = '';
         for (let cat in grouped) {
-          html += `<div class="category-section-title">${escapeHtmlStr(cat)}</div>`;
+          html += `<div class="category-section-title"><span>${cfg.sectionIcon}</span><span>${escapeHtmlStr(cat)}</span></div>`;
           html += grouped[cat].map(item => buildItemCardHtml(item)).join('');
         }
         container.innerHTML = html;
@@ -2293,6 +3124,7 @@
     }
 
     function updateCartSummary() {
+      const cfg = STORE_THEMES[activeThemeKey] || STORE_THEMES.classic;
       let totalPieces = 0;
       let distinctSkus = 0;
       for (let code in orderQuantities) {
@@ -2305,7 +3137,7 @@
       document.getElementById('cart-summary').innerText = `${totalPieces} Piece${totalPieces === 1 ? '' : 's'}`;
       document.getElementById('cart-sub-summary').innerText = distinctSkus > 0
         ? `${distinctSkus} product${distinctSkus === 1 ? '' : 's'} selected`
-        : 'Tap + to add festive treats';
+        : cfg.subPrompt;
 
       const btn = document.getElementById('submit-btn');
       btn.disabled = totalPieces === 0;
@@ -2387,6 +3219,7 @@
     async function confirmAndSubmitOrder() {
       const confirmBtn = document.getElementById('modal-submit-btn');
       const closeBtn = document.getElementById('modal-close-btn');
+      const cfg = STORE_THEMES[activeThemeKey] || STORE_THEMES.classic;
 
       try {
         const nameInput = document.getElementById('customer-name');
@@ -2468,12 +3301,12 @@
         updateCartSummary();
 
         if (confirmBtn) {
-          confirmBtn.innerText = "🎁 Place Order";
+          confirmBtn.innerText = cfg.submitBtn;
           confirmBtn.disabled = false;
         }
         if (closeBtn) closeBtn.disabled = false;
 
-        showAlert("🎄 Order " + orderId + " placed!", function() {
+        showAlert(`${cfg.sectionIcon} Order ${orderId} placed!`, function() {
           closeTelegramApp();
         });
 
@@ -2484,7 +3317,7 @@
       } catch (err) {
         showAlert("Order Failed: " + err.message);
         if (confirmBtn) {
-          confirmBtn.innerText = "🎁 Place Order";
+          confirmBtn.innerText = cfg.submitBtn;
           confirmBtn.disabled = false;
         }
         if (closeBtn) closeBtn.disabled = false;
