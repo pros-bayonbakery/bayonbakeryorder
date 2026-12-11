@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme="classic" data-mode="light">
+<html data-mode="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8,8 +8,179 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  
+
+  <script>
+    // =========================================================================
+    // PRE-PAINT THEME BOOTSTRAP & EARLY NETWORK FETCH (NO CLASSIC FLASH)
+    // =========================================================================
+    const GAS_API_URL = "https://bayon-api.pros-ea2.workers.dev/";
+    const THEME_CACHE_KEY = 'bayon_store_theme_v2';
+    const THEME_OVERRIDES_CACHE_KEY = 'bayon_store_theme_overrides_v2';
+    const USER_MODE_OVERRIDE_KEY = 'bayon_user_color_mode_v1';
+    const SERVER_MODE_CACHE_KEY = 'bayon_server_color_mode_v1';
+
+    const DECOR_STRIPS = {
+      amber_classic: 'repeating-linear-gradient(-45deg, #d97706, #d97706 10px, #fef3c7 10px, #fef3c7 20px, #78350f 20px, #78350f 30px)',
+      candy_cane: 'repeating-linear-gradient(-45deg, #dc2626, #dc2626 8px, #ffffff 8px, #ffffff 16px, #16a34a 16px, #16a34a 24px)',
+      gold_bar: 'repeating-linear-gradient(90deg, #f59e0b, #f59e0b 12px, #991b1b 12px, #991b1b 24px)',
+      rose_ribbon: 'repeating-linear-gradient(-45deg, #fb7185, #fb7185 10px, #ffe4e6 10px, #ffe4e6 20px, #be123c 20px, #be123c 30px)',
+      royal_gold: 'repeating-linear-gradient(90deg, #eab308, #eab308 10px, #ffffff 10px, #ffffff 16px, #2563eb 16px, #2563eb 26px)',
+      lotus_amber: 'repeating-linear-gradient(-45deg, #f59e0b, #f59e0b 10px, #fef3c7 10px, #fef3c7 18px, #c2410c 18px, #c2410c 28px)',
+      river_lantern: 'repeating-linear-gradient(90deg, #14b8a6, #14b8a6 10px, #fde047 10px, #fde047 18px, #0284c7 18px, #0284c7 28px)',
+      none: 'transparent'
+    };
+    DECOR_STRIPS.holly = DECOR_STRIPS.candy_cane;
+    DECOR_STRIPS['lantern-lattice'] = DECOR_STRIPS.gold_bar;
+    DECOR_STRIPS.hearts = DECOR_STRIPS.rose_ribbon;
+    DECOR_STRIPS.kbach = DECOR_STRIPS.royal_gold;
+    DECOR_STRIPS['lotus-border'] = DECOR_STRIPS.lotus_amber;
+    DECOR_STRIPS.waves = DECOR_STRIPS.river_lantern;
+
+    function normalizeThemeKey(key) {
+      const k = String(key || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+      const aliases = {
+        classic: 'classic', default: 'classic', standard: 'classic',
+        christmas: 'christmas', xmas: 'christmas', newyear: 'christmas',
+        cny: 'cny', chinesenewyear: 'cny', lunar: 'cny',
+        valentine: 'valentine', valentines: 'valentine', valentinesday: 'valentine',
+        kny: 'kny', khmernewyear: 'kny', choulchnamthmey: 'kny',
+        pchumben: 'pchumben', pchumbenday: 'pchumben',
+        waterfestival: 'waterfestival', bonomtouk: 'waterfestival'
+      };
+      return aliases[k] || 'classic';
+    }
+
+    function normalizeColorMode(mode) {
+      const m = String(mode || '').trim().toLowerCase();
+      return (m === 'light' || m === 'dark' || m === 'auto') ? m : 'auto';
+    }
+
+    function extractThemeConfigFromPayload(data) {
+      if (!data || typeof data !== 'object') return { theme: null, colorMode: null, overrides: {} };
+      const sources = [data, data.theme, data.themeConfig, data.settings, data.config, data.storefront].filter(
+        obj => obj && typeof obj === 'object'
+      );
+
+      let foundTheme = null;
+      let foundMode = null;
+      const overrides = {};
+
+      for (const src of sources) {
+        if (!foundTheme) {
+          const rawT =
+            src.themeId ?? src.storeTheme ?? src.activeTheme ??
+            src.storefrontTheme ?? src.seasonalTheme ?? src.uiTheme ??
+            (typeof src.theme === 'string' ? src.theme : null);
+          if (rawT !== undefined && rawT !== null && String(rawT).trim() !== '') {
+            foundTheme = String(rawT).trim();
+          }
+        }
+        if (!foundMode) {
+          const rawM =
+            src.defaultMode ?? src.colorMode ?? src.themeMode ??
+            src.appearance ?? src.darkMode ?? src.mode;
+          if (rawM !== undefined && rawM !== null && String(rawM).trim() !== '') {
+            foundMode = String(rawM).trim();
+          }
+        }
+        const rawSub = src.customSubtitle ?? src.subtitle;
+        if (rawSub !== undefined && rawSub !== null && String(rawSub).trim() !== '') {
+          overrides.customSubtitle = String(rawSub).trim();
+        }
+        const rawEffect = src.particleEffect ?? src.effect;
+        if (rawEffect !== undefined && rawEffect !== null && String(rawEffect).trim() !== '') {
+          overrides.particleEffect = String(rawEffect).trim();
+        }
+        if (src.badgeIcon !== undefined && src.badgeIcon !== null && String(src.badgeIcon).trim() !== '') {
+          overrides.badgeIcon = String(src.badgeIcon).trim();
+        }
+        if (src.decorStrip !== undefined && src.decorStrip !== null && String(src.decorStrip).trim() !== '') {
+          overrides.decorStrip = String(src.decorStrip).trim();
+        }
+      }
+      return { theme: foundTheme, colorMode: foundMode, overrides };
+    }
+
+    let activeThemeKey = 'classic';
+    let activeThemeOverrides = {};
+    let serverColorMode = 'auto';
+    let userColorModeOverride = null;
+    let hasCachedTheme = false;
+
+    (function bootstrapThemeBeforePaint() {
+      const root = document.documentElement;
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get('theme');
+      const urlMode = params.get('mode');
+      const tgApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+      try {
+        const cachedTheme = localStorage.getItem(THEME_CACHE_KEY);
+        const cachedServerMode = localStorage.getItem(SERVER_MODE_CACHE_KEY);
+        const cachedOverrides = localStorage.getItem(THEME_OVERRIDES_CACHE_KEY);
+        const savedUserMode = localStorage.getItem(USER_MODE_OVERRIDE_KEY);
+
+        if (cachedTheme) {
+          activeThemeKey = normalizeThemeKey(cachedTheme);
+          hasCachedTheme = true;
+        }
+        if (cachedServerMode) {
+          serverColorMode = normalizeColorMode(cachedServerMode);
+        }
+        if (cachedOverrides) {
+          activeThemeOverrides = JSON.parse(cachedOverrides) || {};
+        }
+        if (savedUserMode) {
+          userColorModeOverride = normalizeColorMode(savedUserMode);
+        }
+      } catch (e) {}
+
+      if (urlTheme) {
+        activeThemeKey = normalizeThemeKey(urlTheme);
+        hasCachedTheme = true;
+      }
+      if (urlMode) {
+        userColorModeOverride = normalizeColorMode(urlMode);
+      }
+
+      const prefMode = userColorModeOverride || serverColorMode || 'auto';
+      let effectiveMode = 'light';
+      if (prefMode === 'light' || prefMode === 'dark') {
+        effectiveMode = prefMode;
+      } else if (tgApp && (tgApp.colorScheme === 'dark' || tgApp.colorScheme === 'light')) {
+        effectiveMode = tgApp.colorScheme;
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        effectiveMode = 'dark';
+      }
+
+      root.setAttribute('data-theme', activeThemeKey);
+      root.setAttribute('data-mode', effectiveMode);
+
+      if (activeThemeOverrides.decorStrip && DECOR_STRIPS[activeThemeOverrides.decorStrip] !== undefined) {
+        root.style.setProperty('--topbar-strip', DECOR_STRIPS[activeThemeOverrides.decorStrip]);
+      }
+
+      // If no theme is cached yet (first-ever visit), hold paint briefly until get_theme responds
+      if (!hasCachedTheme) {
+        root.classList.add('theme-pending');
+        setTimeout(() => root.classList.remove('theme-pending'), 1500);
+      }
+    })();
+
+    // Start fetching active admin theme immediately in <head> (parallel with CSS/fonts)
+    window.__earlyThemePromise = fetch(`${GAS_API_URL}?action=get_theme&_t=${Date.now()}`, {
+      cache: 'no-store'
+    })
+      .then(res => res.json())
+      .catch(() => null);
+  </script>
+
   <style>
+    /* Hide body only on first-ever visit before get_theme resolves */
+    html.theme-pending body {
+      opacity: 0;
+    }
+
     /* ========================================================= */
     /* BASE & DEFAULT THEME TOKENS (CLASSIC BAYON - LIGHT)       */
     /* ========================================================= */
@@ -527,7 +698,7 @@
       height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
-      transition: background-color 0.22s ease, color 0.22s ease;
+      transition: background-color 0.22s ease, color 0.22s ease, opacity 0.15s ease;
     }
 
     /* ========================================================= */
@@ -1878,7 +2049,7 @@
     </div>
   </div>
 
-  <!-- Review & Direct Adjustment Bottom-Sheet Modal -->
+  <!-- Review & Direct Adjustment Bottom-Sheet Modal (WITH CUSTOMER INPUT) -->
   <div id="confirm-modal" class="modal-overlay" style="display: none;">
     <div class="modal-card">
       <div class="sheet-handle"></div>
@@ -1902,11 +2073,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURATION: CLOUDFLARE WORKER API PROXY URL
-    // =========================================================================
-    const GAS_API_URL = "https://bayon-api.pros-ea2.workers.dev/";
-
     const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
     const initDataRaw = tg ? (tg.initData || '') : '';
 
@@ -1918,6 +2084,7 @@
     }
 
     if (!initDataRaw) {
+      document.documentElement.classList.remove('theme-pending');
       document.body.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh;width:100%;padding:24px;text-align:center;font-family:sans-serif;background:#faf8f5;color:#1c1917;">' +
           '<div style="background:#fff;padding:28px 22px;border-radius:16px;border:1.5px solid #292524;max-width:340px;">' +
@@ -1935,28 +2102,9 @@
     // =========================================================================
     // 7-THEME REGISTRY + INDEPENDENT LIGHT / DARK / AUTO ENGINE
     // =========================================================================
-    const DECOR_STRIPS = {
-      amber_classic: 'repeating-linear-gradient(-45deg, #d97706, #d97706 10px, #fef3c7 10px, #fef3c7 20px, #78350f 20px, #78350f 30px)',
-      candy_cane: 'repeating-linear-gradient(-45deg, #dc2626, #dc2626 8px, #ffffff 8px, #ffffff 16px, #16a34a 16px, #16a34a 24px)',
-      gold_bar: 'repeating-linear-gradient(90deg, #f59e0b, #f59e0b 12px, #991b1b 12px, #991b1b 24px)',
-      rose_ribbon: 'repeating-linear-gradient(-45deg, #fb7185, #fb7185 10px, #ffe4e6 10px, #ffe4e6 20px, #be123c 20px, #be123c 30px)',
-      royal_gold: 'repeating-linear-gradient(90deg, #eab308, #eab308 10px, #ffffff 10px, #ffffff 16px, #2563eb 16px, #2563eb 26px)',
-      lotus_amber: 'repeating-linear-gradient(-45deg, #f59e0b, #f59e0b 10px, #fef3c7 10px, #fef3c7 18px, #c2410c 18px, #c2410c 28px)',
-      river_lantern: 'repeating-linear-gradient(90deg, #14b8a6, #14b8a6 10px, #fde047 10px, #fde047 18px, #0284c7 18px, #0284c7 28px)',
-      none: 'transparent'
-    };
-
-    // Map Code.gs / admin.html decorStrip IDs to DECOR_STRIPS entries
-    DECOR_STRIPS.holly = DECOR_STRIPS.candy_cane;
-    DECOR_STRIPS['lantern-lattice'] = DECOR_STRIPS.gold_bar;
-    DECOR_STRIPS.hearts = DECOR_STRIPS.rose_ribbon;
-    DECOR_STRIPS.kbach = DECOR_STRIPS.royal_gold;
-    DECOR_STRIPS['lotus-border'] = DECOR_STRIPS.lotus_amber;
-    DECOR_STRIPS.waves = DECOR_STRIPS.river_lantern;
-
     const STORE_THEMES = {
       classic: {
-        subtitle: 'Fresh Artisan Baking',
+        subtitle: 'Flavored to Exite You',
         logo: '🥐',
         menuTab: '🥐 Menu',
         historyTab: '🧾 Orders',
@@ -1973,7 +2121,7 @@
         particles: []
       },
       christmas: {
-        subtitle: '🎄 Holiday Baking Edition',
+        subtitle: '🎄 Merry Christmas',
         logo: '🥐',
         menuTab: '🎄 Menu',
         historyTab: '🎁 My Orders',
@@ -2007,7 +2155,7 @@
         particles: ['🏮', '✨', '🪙', '✨', '🏮', '✨', '🪙', '✨']
       },
       valentine: {
-        subtitle: '💝 Sweet Valentine Edition',
+        subtitle: '💝 Sweet Valentine Day',
         logo: '🧁',
         menuTab: '💝 Menu',
         historyTab: '💌 Orders',
@@ -2086,103 +2234,6 @@
       ripples: ['🏮', '✨', '💧', '🌕', '🏮', '✨', '💧', '✨']
     };
 
-    const THEME_CACHE_KEY = 'bayon_store_theme_v2';
-    const THEME_OVERRIDES_CACHE_KEY = 'bayon_store_theme_overrides_v2';
-    const USER_MODE_OVERRIDE_KEY = 'bayon_user_color_mode_v1';
-    const SERVER_MODE_CACHE_KEY = 'bayon_server_color_mode_v1';
-
-    let activeThemeKey = 'classic';
-    let activeThemeOverrides = {};
-    let serverColorMode = 'auto';
-    let userColorModeOverride = null;
-
-    function normalizeThemeKey(key) {
-      const k = String(key || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
-      const aliases = {
-        classic: 'classic',
-        default: 'classic',
-        standard: 'classic',
-        christmas: 'christmas',
-        xmas: 'christmas',
-        newyear: 'christmas',
-        cny: 'cny',
-        chinesenewyear: 'cny',
-        lunar: 'cny',
-        valentine: 'valentine',
-        valentines: 'valentine',
-        valentinesday: 'valentine',
-        kny: 'kny',
-        khmernewyear: 'kny',
-        choulchnamthmey: 'kny',
-        pchumben: 'pchumben',
-        pchumbenday: 'pchumben',
-        waterfestival: 'waterfestival',
-        bonomtouk: 'waterfestival'
-      };
-      return aliases[k] || 'classic';
-    }
-
-    function normalizeColorMode(mode) {
-      const m = String(mode || '').trim().toLowerCase();
-      if (m === 'light' || m === 'dark' || m === 'auto') return m;
-      return 'auto';
-    }
-
-    // Extract themeId, defaultMode & custom overrides from any payload structure
-    function extractThemeConfigFromPayload(data) {
-      if (!data || typeof data !== 'object') return { theme: null, colorMode: null, overrides: {} };
-      const sources = [data, data.theme, data.themeConfig, data.settings, data.config, data.storefront].filter(
-        obj => obj && typeof obj === 'object'
-      );
-
-      let foundTheme = null;
-      let foundMode = null;
-      const overrides = {};
-
-      for (const src of sources) {
-        if (!foundTheme) {
-          const rawT =
-            src.themeId ??
-            src.storeTheme ??
-            src.activeTheme ??
-            src.storefrontTheme ??
-            src.seasonalTheme ??
-            src.uiTheme ??
-            (typeof src.theme === 'string' ? src.theme : null);
-          if (rawT !== undefined && rawT !== null && String(rawT).trim() !== '') {
-            foundTheme = String(rawT).trim();
-          }
-        }
-        if (!foundMode) {
-          const rawM =
-            src.defaultMode ??
-            src.colorMode ??
-            src.themeMode ??
-            src.appearance ??
-            src.darkMode ??
-            src.mode;
-          if (rawM !== undefined && rawM !== null && String(rawM).trim() !== '') {
-            foundMode = String(rawM).trim();
-          }
-        }
-        const rawSub = src.customSubtitle ?? src.subtitle;
-        if (rawSub !== undefined && rawSub !== null && String(rawSub).trim() !== '') {
-          overrides.customSubtitle = String(rawSub).trim();
-        }
-        const rawEffect = src.particleEffect ?? src.effect;
-        if (rawEffect !== undefined && rawEffect !== null && String(rawEffect).trim() !== '') {
-          overrides.particleEffect = String(rawEffect).trim();
-        }
-        if (src.badgeIcon !== undefined && src.badgeIcon !== null && String(src.badgeIcon).trim() !== '') {
-          overrides.badgeIcon = String(src.badgeIcon).trim();
-        }
-        if (src.decorStrip !== undefined && src.decorStrip !== null && String(src.decorStrip).trim() !== '') {
-          overrides.decorStrip = String(src.decorStrip).trim();
-        }
-      }
-      return { theme: foundTheme, colorMode: foundMode, overrides };
-    }
-
     function resolveEffectiveColorMode() {
       const preferred = userColorModeOverride || serverColorMode || 'auto';
       if (preferred === 'light' || preferred === 'dark') return preferred;
@@ -2224,6 +2275,14 @@
         btn.innerText = '🌓';
         btn.title = 'Appearance: Auto Sync (Tap for Light)';
       }
+    }
+
+    function persistThemeCache() {
+      try {
+        localStorage.setItem(THEME_CACHE_KEY, activeThemeKey);
+        localStorage.setItem(SERVER_MODE_CACHE_KEY, serverColorMode);
+        localStorage.setItem(THEME_OVERRIDES_CACHE_KEY, JSON.stringify(activeThemeOverrides || {}));
+      } catch (e) {}
     }
 
     function applyStorefrontTheme(themeKey, modeOverride, overrides) {
@@ -2301,29 +2360,14 @@
         try { localStorage.setItem(USER_MODE_OVERRIDE_KEY, userColorModeOverride); } catch (e) {}
       }
       applyStorefrontTheme(themeName, colorMode, overrides || {});
+      persistThemeCache();
       renderCategories();
       renderMenu();
       updateCartSummary();
     };
 
-    // Clear any previously cached server themes so only the menu remains cached in localStorage
-    (function initInitialTheme() {
-      try {
-        localStorage.removeItem(THEME_CACHE_KEY);
-        localStorage.removeItem(SERVER_MODE_CACHE_KEY);
-        localStorage.removeItem(THEME_OVERRIDES_CACHE_KEY);
-
-        const savedUserMode = localStorage.getItem(USER_MODE_OVERRIDE_KEY);
-        if (savedUserMode) userColorModeOverride = normalizeColorMode(savedUserMode);
-      } catch (e) {}
-
-      const urlTheme = urlParams.get('theme');
-      const urlMode = urlParams.get('mode');
-      if (urlTheme) activeThemeKey = normalizeThemeKey(urlTheme);
-      if (urlMode) userColorModeOverride = normalizeColorMode(urlMode);
-
-      applyStorefrontTheme(activeThemeKey, serverColorMode, activeThemeOverrides);
-    })();
+    // Apply bootstrapped theme text/icons immediately as DOM parses
+    applyStorefrontTheme(activeThemeKey, serverColorMode, activeThemeOverrides);
 
     if (tg && typeof tg.onEvent === 'function') {
       try {
@@ -2932,6 +2976,7 @@
       );
 
       applyStorefrontTheme(nextTheme, nextServerMode, nextOverrides);
+      persistThemeCache();
       return changed;
     }
 
@@ -2958,12 +3003,10 @@
       const cacheBust = Date.now();
       let liveThemeSynced = false;
 
-      // Fetch active storefront theme directly (never cached in localStorage)
-      fetch(`${GAS_API_URL}?action=get_theme&_t=${cacheBust}`, {
-        cache: 'no-store'
-      })
-        .then(res => res.json())
+      // Resolve the early theme request initiated in <head>
+      Promise.resolve(window.__earlyThemePromise)
         .then(themeData => {
+          document.documentElement.classList.remove('theme-pending');
           if (themeData && themeData.ok && themeData.theme) {
             liveThemeSynced = true;
             if (syncThemeFromPayload(themeData)) {
@@ -2973,7 +3016,9 @@
             }
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          document.documentElement.classList.remove('theme-pending');
+        });
 
       // Fetch live Menu & Tag Styles (keeps MENU_CACHE_KEY & TAG_STYLES_CACHE_KEY)
       fetch(`${GAS_API_URL}?action=get_storefront&initData=${encodeURIComponent(initDataRaw)}&_t=${cacheBust}`, {
