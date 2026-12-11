@@ -1951,7 +1951,7 @@
         orderPrefix: '🧾',
         reorderBtn: '🔄 Re-Order Items',
         subPrompt: 'Tap + to add fresh baked treats',
-        particles: [] // Zero falling particles on Classic theme
+        particles: []
       },
       christmas: {
         subtitle: '🎄 Holiday Baking Edition',
@@ -2057,11 +2057,34 @@
       }
     };
 
-    const THEME_CACHE_KEY = 'bayon_store_theme_v1';
+    const DECOR_STRIPS = {
+      amber_classic: 'repeating-linear-gradient(-45deg, #d97706, #d97706 10px, #fef3c7 10px, #fef3c7 20px, #78350f 20px, #78350f 30px)',
+      candy_cane: 'repeating-linear-gradient(-45deg, #dc2626, #dc2626 8px, #ffffff 8px, #ffffff 16px, #16a34a 16px, #16a34a 24px)',
+      gold_bar: 'repeating-linear-gradient(90deg, #f59e0b, #f59e0b 12px, #991b1b 12px, #991b1b 24px)',
+      rose_ribbon: 'repeating-linear-gradient(-45deg, #fb7185, #fb7185 10px, #ffe4e6 10px, #ffe4e6 20px, #be123c 20px, #be123c 30px)',
+      royal_gold: 'repeating-linear-gradient(90deg, #eab308, #eab308 10px, #ffffff 10px, #ffffff 16px, #2563eb 16px, #2563eb 26px)',
+      lotus_amber: 'repeating-linear-gradient(-45deg, #f59e0b, #f59e0b 10px, #fef3c7 10px, #fef3c7 18px, #c2410c 18px, #c2410c 28px)',
+      river_lantern: 'repeating-linear-gradient(90deg, #14b8a6, #14b8a6 10px, #fde047 10px, #fde047 18px, #0284c7 18px, #0284c7 28px)',
+      none: 'transparent'
+    };
+
+    const PARTICLE_SETS = {
+      none: [],
+      snow: ['❄', '❅', '❄', '❆', '❄', '❅', '❄', '❆'],
+      lanterns: ['🏮', '✨', '🪙', '✨', '🏮', '✨', '🪙', '✨'],
+      hearts: ['💗', '💖', '💕', '🌸', '💗', '💖', '💕', '🌸'],
+      jasmine: ['🌼', '✨', '🌸', '✨', '🌼', '✨', '🌸', '✨'],
+      lotus: ['🪷', '✨', '🌼', '✨', '🪷', '✨', '🌼', '✨'],
+      ripples: ['🏮', '✨', '💧', '🌕', '🏮', '✨', '💧', '✨']
+    };
+
+    const THEME_CACHE_KEY = 'bayon_store_theme_v2';
+    const THEME_OVERRIDES_CACHE_KEY = 'bayon_store_theme_overrides_v2';
     const USER_MODE_OVERRIDE_KEY = 'bayon_user_color_mode_v1';
     const SERVER_MODE_CACHE_KEY = 'bayon_server_color_mode_v1';
 
     let activeThemeKey = 'classic';
+    let activeThemeOverrides = {};
     let serverColorMode = 'auto';
     let userColorModeOverride = null;
 
@@ -2097,31 +2120,57 @@
       return 'auto';
     }
 
-    // Extract theme & colorMode from any payload structure returned by Apps Script
+    // Extract themeId, defaultMode & custom overrides from any payload structure
     function extractThemeConfigFromPayload(data) {
-      if (!data || typeof data !== 'object') return { theme: null, colorMode: null };
-      const sources = [data, data.settings, data.config, data.storefront, data.themeConfig].filter(
+      if (!data || typeof data !== 'object') return { theme: null, colorMode: null, overrides: {} };
+      const sources = [data, data.theme, data.themeConfig, data.settings, data.config, data.storefront].filter(
         obj => obj && typeof obj === 'object'
       );
 
       let foundTheme = null;
       let foundMode = null;
+      const overrides = {};
 
       for (const src of sources) {
         if (!foundTheme) {
-          const rawT = src.theme ?? src.storeTheme ?? src.activeTheme ?? src.storefrontTheme ?? src.seasonalTheme ?? src.uiTheme;
+          const rawT =
+            src.themeId ??
+            src.storeTheme ??
+            src.activeTheme ??
+            src.storefrontTheme ??
+            src.seasonalTheme ??
+            src.uiTheme ??
+            (typeof src.theme === 'string' ? src.theme : null);
           if (rawT !== undefined && rawT !== null && String(rawT).trim() !== '') {
             foundTheme = String(rawT).trim();
           }
         }
         if (!foundMode) {
-          const rawM = src.colorMode ?? src.themeMode ?? src.appearance ?? src.darkMode ?? src.mode;
+          const rawM =
+            src.defaultMode ??
+            src.colorMode ??
+            src.themeMode ??
+            src.appearance ??
+            src.darkMode ??
+            src.mode;
           if (rawM !== undefined && rawM !== null && String(rawM).trim() !== '') {
             foundMode = String(rawM).trim();
           }
         }
+        if (src.customSubtitle !== undefined && src.customSubtitle !== null && String(src.customSubtitle).trim() !== '') {
+          overrides.customSubtitle = String(src.customSubtitle).trim();
+        }
+        if (src.badgeIcon !== undefined && src.badgeIcon !== null && String(src.badgeIcon).trim() !== '') {
+          overrides.badgeIcon = String(src.badgeIcon).trim();
+        }
+        if (src.decorStrip !== undefined && src.decorStrip !== null && String(src.decorStrip).trim() !== '') {
+          overrides.decorStrip = String(src.decorStrip).trim();
+        }
+        if (src.particleEffect !== undefined && src.particleEffect !== null && String(src.particleEffect).trim() !== '') {
+          overrides.particleEffect = String(src.particleEffect).trim();
+        }
       }
-      return { theme: foundTheme, colorMode: foundMode };
+      return { theme: foundTheme, colorMode: foundMode, overrides };
     }
 
     function resolveEffectiveColorMode() {
@@ -2167,10 +2216,13 @@
       }
     }
 
-    function applyStorefrontTheme(themeKey, modeOverride) {
+    function applyStorefrontTheme(themeKey, modeOverride, overrides) {
       activeThemeKey = normalizeThemeKey(themeKey);
       if (modeOverride !== undefined && modeOverride !== null) {
         serverColorMode = normalizeColorMode(modeOverride);
+      }
+      if (overrides !== undefined && overrides !== null && typeof overrides === 'object') {
+        activeThemeOverrides = overrides;
       }
 
       const effectiveMode = resolveEffectiveColorMode();
@@ -2179,14 +2231,21 @@
       root.setAttribute('data-mode', effectiveMode);
 
       const cfg = STORE_THEMES[activeThemeKey] || STORE_THEMES.classic;
+      const ov = activeThemeOverrides || {};
+
+      if (ov.decorStrip && DECOR_STRIPS[ov.decorStrip] !== undefined) {
+        root.style.setProperty('--topbar-strip', DECOR_STRIPS[ov.decorStrip]);
+      } else {
+        root.style.removeProperty('--topbar-strip');
+      }
 
       const setTxt = (id, val) => {
         const el = document.getElementById(id);
         if (el) el.innerText = val;
       };
 
-      setTxt('brand-logo-icon', cfg.logo);
-      setTxt('brand-subtitle', cfg.subtitle);
+      setTxt('brand-logo-icon', ov.badgeIcon || cfg.logo);
+      setTxt('brand-subtitle', ov.customSubtitle || cfg.subtitle);
       setTxt('tab-store-menu', cfg.menuTab);
       setTxt('tab-store-history', cfg.historyTab);
       setTxt('draft-banner-icon', cfg.sectionIcon);
@@ -2196,10 +2255,14 @@
       setTxt('modal-customer-icon', cfg.customerIcon);
       setTxt('modal-submit-btn', cfg.submitBtn);
 
+      const particleList = (ov.particleEffect && PARTICLE_SETS[ov.particleEffect] !== undefined)
+        ? PARTICLE_SETS[ov.particleEffect]
+        : cfg.particles;
+
       const ambientLayer = document.getElementById('ambient-layer');
       if (ambientLayer) {
-        ambientLayer.innerHTML = Array.isArray(cfg.particles) && cfg.particles.length > 0
-          ? cfg.particles.map(p => `<span class="ambient-particle">${p}</span>`).join('')
+        ambientLayer.innerHTML = Array.isArray(particleList) && particleList.length > 0
+          ? particleList.map(p => `<span class="ambient-particle">${p}</span>`).join('')
           : '';
       }
 
@@ -2222,12 +2285,12 @@
       );
     }
 
-    window.setStoreTheme = function(themeName, colorMode) {
+    window.setStoreTheme = function(themeName, colorMode, overrides) {
       if (colorMode) {
         userColorModeOverride = normalizeColorMode(colorMode);
         try { localStorage.setItem(USER_MODE_OVERRIDE_KEY, userColorModeOverride); } catch (e) {}
       }
-      applyStorefrontTheme(themeName, colorMode);
+      applyStorefrontTheme(themeName, colorMode, overrides || {});
       renderCategories();
       renderMenu();
       updateCartSummary();
@@ -2239,9 +2302,11 @@
         const savedTheme = localStorage.getItem(THEME_CACHE_KEY);
         const savedServerMode = localStorage.getItem(SERVER_MODE_CACHE_KEY);
         const savedUserMode = localStorage.getItem(USER_MODE_OVERRIDE_KEY);
+        const savedOverrides = localStorage.getItem(THEME_OVERRIDES_CACHE_KEY);
         if (savedTheme) activeThemeKey = normalizeThemeKey(savedTheme);
         if (savedServerMode) serverColorMode = normalizeColorMode(savedServerMode);
         if (savedUserMode) userColorModeOverride = normalizeColorMode(savedUserMode);
+        if (savedOverrides) activeThemeOverrides = JSON.parse(savedOverrides) || {};
       } catch (e) {}
 
       const urlTheme = urlParams.get('theme');
@@ -2249,7 +2314,7 @@
       if (urlTheme) activeThemeKey = normalizeThemeKey(urlTheme);
       if (urlMode) userColorModeOverride = normalizeColorMode(urlMode);
 
-      applyStorefrontTheme(activeThemeKey, serverColorMode);
+      applyStorefrontTheme(activeThemeKey, serverColorMode, activeThemeOverrides);
     })();
 
     if (tg && typeof tg.onEvent === 'function') {
@@ -2837,6 +2902,37 @@
       return `${y}-${m}-${d}`;
     }
 
+    function syncThemeFromPayload(data) {
+      if (!data || typeof data !== 'object') return false;
+      const extracted = extractThemeConfigFromPayload(data);
+      const urlTheme = urlParams.get('theme');
+
+      if (!urlTheme && !extracted.theme && !extracted.colorMode && Object.keys(extracted.overrides).length === 0) {
+        return false;
+      }
+
+      const nextTheme = normalizeThemeKey(urlTheme || extracted.theme || activeThemeKey);
+      const nextServerMode = extracted.colorMode ? normalizeColorMode(extracted.colorMode) : serverColorMode;
+      const nextOverrides = extracted.overrides || {};
+      const prevOverridesJson = JSON.stringify(activeThemeOverrides || {});
+      const nextOverridesJson = JSON.stringify(nextOverrides);
+
+      const changed = (
+        nextTheme !== activeThemeKey ||
+        nextServerMode !== serverColorMode ||
+        prevOverridesJson !== nextOverridesJson
+      );
+
+      try {
+        if (extracted.theme) localStorage.setItem(THEME_CACHE_KEY, normalizeThemeKey(extracted.theme));
+        if (extracted.colorMode) localStorage.setItem(SERVER_MODE_CACHE_KEY, nextServerMode);
+        localStorage.setItem(THEME_OVERRIDES_CACHE_KEY, nextOverridesJson);
+      } catch (e) {}
+
+      applyStorefrontTheme(nextTheme, nextServerMode, nextOverrides);
+      return changed;
+    }
+
     window.onload = function() {
       const today = getTodayDateStr();
       const fromEl = document.getElementById('history-from-date');
@@ -2857,8 +2953,23 @@
       }
       updateCartSummary();
 
-      // Fetch live Menu, Tag Styles & Active Theme Config (bypass browser HTTP cache)
       const cacheBust = Date.now();
+
+      // Fetch active storefront theme directly (fast, independent of storefront payload)
+      fetch(`${GAS_API_URL}?action=get_theme&_t=${cacheBust}`, {
+        cache: 'no-store'
+      })
+        .then(res => res.json())
+        .then(themeData => {
+          if (syncThemeFromPayload(themeData)) {
+            renderCategories();
+            renderMenu();
+            updateCartSummary();
+          }
+        })
+        .catch(() => {});
+
+      // Fetch live Menu, Tag Styles & Active Theme Config (bypass browser HTTP cache)
       fetch(`${GAS_API_URL}?action=get_storefront&initData=${encodeURIComponent(initDataRaw)}&_t=${cacheBust}`, {
         cache: 'no-store'
       })
@@ -2871,25 +2982,7 @@
             return;
           }
 
-          let themeUpdated = false;
-          const extracted = extractThemeConfigFromPayload(data);
-          const urlTheme = urlParams.get('theme');
-
-          if (urlTheme || extracted.theme || extracted.colorMode) {
-            const nextTheme = normalizeThemeKey(urlTheme || extracted.theme || activeThemeKey);
-            const nextServerMode = extracted.colorMode ? normalizeColorMode(extracted.colorMode) : serverColorMode;
-
-            if (nextTheme !== activeThemeKey || nextServerMode !== serverColorMode) {
-              themeUpdated = true;
-            }
-
-            try {
-              if (extracted.theme) localStorage.setItem(THEME_CACHE_KEY, normalizeThemeKey(extracted.theme));
-              if (extracted.colorMode) localStorage.setItem(SERVER_MODE_CACHE_KEY, nextServerMode);
-            } catch (e) {}
-
-            applyStorefrontTheme(nextTheme, nextServerMode);
-          }
+          const themeUpdated = syncThemeFromPayload(data);
 
           if (data.tagStyles && typeof data.tagStyles === 'object') {
             serverTagStyles = data.tagStyles;
@@ -2922,7 +3015,6 @@
             renderMenu();
             updateCartSummary();
           } else if (themeUpdated) {
-            // Re-render icons/labels when theme changed on server even if menu stayed identical
             renderCategories();
             renderMenu();
             updateCartSummary();
