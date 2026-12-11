@@ -37,7 +37,7 @@
 
       --logo-bg: linear-gradient(135deg, #d97706, #92400e);
       --logo-border: #fde68a;
-      --badge-corner: "✨";
+      --badge-corner: "";
 
       --bg-page: #faf8f5;
       --bg-surface: #ffffff;
@@ -55,8 +55,8 @@
       --border-color: #e7e5e4;
       --text-main: #1c1917;
       --text-muted: #78716c;
-      --particle-color: #d97706;
-      --particle-opacity: 0.42;
+      --particle-color: transparent;
+      --particle-opacity: 0;
 
       --tg-header: #1c1917;
       --tg-bg: #faf8f5;
@@ -539,6 +539,10 @@
       pointer-events: none;
       z-index: 50;
       overflow: hidden;
+    }
+
+    .ambient-layer:empty {
+      display: none;
     }
 
     .ambient-particle {
@@ -1786,13 +1790,13 @@
       <div class="brand-logo" id="brand-logo-icon">🥐</div>
       <div style="min-width:0;">
         <div class="brand-name">BAYON BAKERY</div>
-        <div class="brand-sub" id="brand-subtitle">✨ Fresh Artisan Baking</div>
+        <div class="brand-sub" id="brand-subtitle">Fresh Artisan Baking</div>
       </div>
     </div>
     <div class="topbar-controls">
       <button type="button" class="mode-toggle-btn" id="mode-toggle-btn" onclick="cycleColorMode()" title="Theme Appearance (Auto / Light / Dark)" aria-label="Switch Light or Dark Mode">🌓</button>
       <div class="store-tabs">
-        <button class="store-tab active" id="tab-store-menu" onclick="switchStoreTab('menu')">✨ Menu</button>
+        <button class="store-tab active" id="tab-store-menu" onclick="switchStoreTab('menu')">🥐 Menu</button>
         <button class="store-tab" id="tab-store-history" onclick="switchStoreTab('history')">🧾 Orders</button>
       </div>
     </div>
@@ -1808,7 +1812,7 @@
     <!-- Restored Draft Indicator Banner -->
     <div id="draft-banner" class="draft-banner">
       <div class="draft-banner-text">
-        <span id="draft-banner-icon">✨</span>
+        <span id="draft-banner-icon">🥐</span>
         <span id="draft-banner-label">Draft order restored</span>
       </div>
       <button type="button" class="btn-clear-draft" onclick="discardDraftOrder()">Clear Draft</button>
@@ -1847,7 +1851,7 @@
           <div class="cart-sub-summary" id="cart-sub-summary">Tap + to add fresh baked treats</div>
         </div>
       </div>
-      <button class="checkout-btn" id="submit-btn" onclick="openConfirmModal()" disabled>Review Order ✨</button>
+      <button class="checkout-btn" id="submit-btn" onclick="openConfirmModal()" disabled>Review Order</button>
     </div>
   </div>
 
@@ -1878,7 +1882,7 @@
   <div id="confirm-modal" class="modal-overlay" style="display: none;">
     <div class="modal-card">
       <div class="sheet-handle"></div>
-      <div class="modal-title" id="modal-review-title">✨ Review & Confirm Order</div>
+      <div class="modal-title" id="modal-review-title">Review & Confirm Order</div>
       
       <div class="modal-customer-box">
         <label class="modal-customer-label" for="customer-name">Customer Name or Table / Branch *</label>
@@ -1933,21 +1937,21 @@
     // =========================================================================
     const STORE_THEMES = {
       classic: {
-        subtitle: '✨ Fresh Artisan Baking',
+        subtitle: 'Fresh Artisan Baking',
         logo: '🥐',
-        menuTab: '✨ Menu',
+        menuTab: '🥐 Menu',
         historyTab: '🧾 Orders',
-        allLabel: '✨ All Items',
+        allLabel: '🥐 All Items',
         sectionIcon: '🥐',
         bagIcon: '🛍️',
-        checkoutBtn: 'Review Order ✨',
-        modalTitle: '✨ Review & Confirm Order',
+        checkoutBtn: 'Review Order',
+        modalTitle: 'Review & Confirm Order',
         customerIcon: '👤',
         submitBtn: '✅ Place Order',
         orderPrefix: '🧾',
         reorderBtn: '🔄 Re-Order Items',
         subPrompt: 'Tap + to add fresh baked treats',
-        particles: ['✨', '🥐', '🌾', '✨', '🥖', '✨', '🌾', '🥐']
+        particles: [] // Zero falling particles on Classic theme
       },
       christmas: {
         subtitle: '🎄 Holiday Baking Edition',
@@ -2058,14 +2062,15 @@
     const SERVER_MODE_CACHE_KEY = 'bayon_server_color_mode_v1';
 
     let activeThemeKey = 'classic';
-    let serverColorMode = 'auto'; // 'light' | 'dark' | 'auto'
-    let userColorModeOverride = null; // null | 'light' | 'dark' | 'auto'
+    let serverColorMode = 'auto';
+    let userColorModeOverride = null;
 
     function normalizeThemeKey(key) {
       const k = String(key || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
       const aliases = {
         classic: 'classic',
         default: 'classic',
+        standard: 'classic',
         christmas: 'christmas',
         xmas: 'christmas',
         newyear: 'christmas',
@@ -2090,6 +2095,33 @@
       const m = String(mode || '').trim().toLowerCase();
       if (m === 'light' || m === 'dark' || m === 'auto') return m;
       return 'auto';
+    }
+
+    // Extract theme & colorMode from any payload structure returned by Apps Script
+    function extractThemeConfigFromPayload(data) {
+      if (!data || typeof data !== 'object') return { theme: null, colorMode: null };
+      const sources = [data, data.settings, data.config, data.storefront, data.themeConfig].filter(
+        obj => obj && typeof obj === 'object'
+      );
+
+      let foundTheme = null;
+      let foundMode = null;
+
+      for (const src of sources) {
+        if (!foundTheme) {
+          const rawT = src.theme ?? src.storeTheme ?? src.activeTheme ?? src.storefrontTheme ?? src.seasonalTheme ?? src.uiTheme;
+          if (rawT !== undefined && rawT !== null && String(rawT).trim() !== '') {
+            foundTheme = String(rawT).trim();
+          }
+        }
+        if (!foundMode) {
+          const rawM = src.colorMode ?? src.themeMode ?? src.appearance ?? src.darkMode ?? src.mode;
+          if (rawM !== undefined && rawM !== null && String(rawM).trim() !== '') {
+            foundMode = String(rawM).trim();
+          }
+        }
+      }
+      return { theme: foundTheme, colorMode: foundMode };
     }
 
     function resolveEffectiveColorMode() {
@@ -2137,7 +2169,7 @@
 
     function applyStorefrontTheme(themeKey, modeOverride) {
       activeThemeKey = normalizeThemeKey(themeKey);
-      if (modeOverride !== undefined) {
+      if (modeOverride !== undefined && modeOverride !== null) {
         serverColorMode = normalizeColorMode(modeOverride);
       }
 
@@ -2166,9 +2198,9 @@
 
       const ambientLayer = document.getElementById('ambient-layer');
       if (ambientLayer) {
-        ambientLayer.innerHTML = cfg.particles
-          .map(p => `<span class="ambient-particle">${p}</span>`)
-          .join('');
+        ambientLayer.innerHTML = Array.isArray(cfg.particles) && cfg.particles.length > 0
+          ? cfg.particles.map(p => `<span class="ambient-particle">${p}</span>`).join('')
+          : '';
       }
 
       updateModeToggleButtonUI();
@@ -2190,7 +2222,6 @@
       );
     }
 
-    // Expose helper for live testing via console or parent frame
     window.setStoreTheme = function(themeName, colorMode) {
       if (colorMode) {
         userColorModeOverride = normalizeColorMode(colorMode);
@@ -2221,7 +2252,6 @@
       applyStorefrontTheme(activeThemeKey, serverColorMode);
     })();
 
-    // Listen to Telegram & OS dark/light theme changes in real time
     if (tg && typeof tg.onEvent === 'function') {
       try {
         tg.onEvent('themeChanged', function() {
@@ -2246,7 +2276,6 @@
     const DRAFT_STORAGE_KEY = `bayon_order_draft_v1_${customerChatId || 'BLANK'}`;
     const DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
-    // Load cached menu immediately for zero-latency startup
     try {
       const cachedMenu = localStorage.getItem(MENU_CACHE_KEY);
       if (cachedMenu) rawMenuData = JSON.parse(cachedMenu);
@@ -2828,8 +2857,11 @@
       }
       updateCartSummary();
 
-      // Fetch live Menu, Tag Styles & Active Theme Config from Google Apps Script
-      fetch(`${GAS_API_URL}?action=get_storefront&initData=${encodeURIComponent(initDataRaw)}`)
+      // Fetch live Menu, Tag Styles & Active Theme Config (bypass browser HTTP cache)
+      const cacheBust = Date.now();
+      fetch(`${GAS_API_URL}?action=get_storefront&initData=${encodeURIComponent(initDataRaw)}&_t=${cacheBust}`, {
+        cache: 'no-store'
+      })
         .then(res => res.json())
         .then(data => {
           if (!data.ok || !Array.isArray(data.menu)) {
@@ -2839,14 +2871,23 @@
             return;
           }
 
-          // Sync server-configured storefront theme & color mode (unless overridden via URL)
-          if (data.theme || data.colorMode) {
-            const nextTheme = urlParams.get('theme') || data.theme || activeThemeKey;
-            const nextServerMode = data.colorMode ? normalizeColorMode(data.colorMode) : serverColorMode;
+          let themeUpdated = false;
+          const extracted = extractThemeConfigFromPayload(data);
+          const urlTheme = urlParams.get('theme');
+
+          if (urlTheme || extracted.theme || extracted.colorMode) {
+            const nextTheme = normalizeThemeKey(urlTheme || extracted.theme || activeThemeKey);
+            const nextServerMode = extracted.colorMode ? normalizeColorMode(extracted.colorMode) : serverColorMode;
+
+            if (nextTheme !== activeThemeKey || nextServerMode !== serverColorMode) {
+              themeUpdated = true;
+            }
+
             try {
-              if (data.theme) localStorage.setItem(THEME_CACHE_KEY, normalizeThemeKey(data.theme));
-              if (data.colorMode) localStorage.setItem(SERVER_MODE_CACHE_KEY, nextServerMode);
+              if (extracted.theme) localStorage.setItem(THEME_CACHE_KEY, normalizeThemeKey(extracted.theme));
+              if (extracted.colorMode) localStorage.setItem(SERVER_MODE_CACHE_KEY, nextServerMode);
             } catch (e) {}
+
             applyStorefrontTheme(nextTheme, nextServerMode);
           }
 
@@ -2877,6 +2918,11 @@
             }
 
             renderTagFilterBar();
+            renderCategories();
+            renderMenu();
+            updateCartSummary();
+          } else if (themeUpdated) {
+            // Re-render icons/labels when theme changed on server even if menu stayed identical
             renderCategories();
             renderMenu();
             updateCartSummary();
