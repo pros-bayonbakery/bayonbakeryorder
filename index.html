@@ -1935,6 +1935,24 @@
     // =========================================================================
     // 7-THEME REGISTRY + INDEPENDENT LIGHT / DARK / AUTO ENGINE
     // =========================================================================
+    const DECOR_STRIPS = {
+        amber_classic: 'repeating-linear-gradient(-45deg, #d97706, #d97706 10px, #fef3c7 10px, #fef3c7 20px, #78350f 20px, #78350f 30px)',
+        candy_cane: 'repeating-linear-gradient(-45deg, #dc2626, #dc2626 8px, #ffffff 8px, #ffffff 16px, #16a34a 16px, #16a34a 24px)',
+        gold_bar: 'repeating-linear-gradient(90deg, #f59e0b, #f59e0b 12px, #991b1b 12px, #991b1b 24px)',
+        rose_ribbon: 'repeating-linear-gradient(-45deg, #fb7185, #fb7185 10px, #ffe4e6 10px, #ffe4e6 20px, #be123c 20px, #be123c 30px)',
+        royal_gold: 'repeating-linear-gradient(90deg, #eab308, #eab308 10px, #ffffff 10px, #ffffff 16px, #2563eb 16px, #2563eb 26px)',
+        lotus_amber: 'repeating-linear-gradient(-45deg, #f59e0b, #f59e0b 10px, #fef3c7 10px, #fef3c7 18px, #c2410c 18px, #c2410c 28px)',
+        river_lantern: 'repeating-linear-gradient(90deg, #14b8a6, #14b8a6 10px, #fde047 10px, #fde047 18px, #0284c7 18px, #0284c7 28px)',
+        none: 'transparent'
+      };
+      
+      // Map Code.gs / admin.html decorStrip IDs to DECOR_STRIPS entries
+      DECOR_STRIPS.holly = DECOR_STRIPS.candy_cane;
+      DECOR_STRIPS['lantern-lattice'] = DECOR_STRIPS.gold_bar;
+      DECOR_STRIPS.hearts = DECOR_STRIPS.rose_ribbon;
+      DECOR_STRIPS.kbach = DECOR_STRIPS.royal_gold;
+      DECOR_STRIPS['lotus-border'] = DECOR_STRIPS.lotus_amber;
+      DECOR_STRIPS.waves = DECOR_STRIPS.river_lantern;
     const STORE_THEMES = {
       classic: {
         subtitle: 'Fresh Artisan Baking',
@@ -2156,6 +2174,15 @@
           if (rawM !== undefined && rawM !== null && String(rawM).trim() !== '') {
             foundMode = String(rawM).trim();
           }
+        }
+        const rawSub = src.customSubtitle ?? src.subtitle;
+        if (rawSub !== undefined && rawSub !== null && String(rawSub).trim() !== '') {
+          overrides.customSubtitle = String(rawSub).trim();
+        }
+        
+        const rawEffect = src.particleEffect ?? src.effect;
+        if (rawEffect !== undefined && rawEffect !== null && String(rawEffect).trim() !== '') {
+          overrides.particleEffect = String(rawEffect).trim();
         }
         if (src.customSubtitle !== undefined && src.customSubtitle !== null && String(src.customSubtitle).trim() !== '') {
           overrides.customSubtitle = String(src.customSubtitle).trim();
