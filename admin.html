@@ -2064,7 +2064,7 @@
             <span>✍️ Storefront Greeting / Subtitle</span>
           </div>
           <div class="theme-section-sub">Displayed directly below "Bayon Bakery" in the customer storefront header.</div>
-          <input type="text" id="theme-subtitle-input" class="form-control" placeholder="e.g. Freshly Baked Daily" oninput="renderThemeLivePreview()" />
+          <input type="text" id="theme-subtitle-input" class="form-control" placeholder="e.g. Freshly Baked Daily" oninput="handleThemeSubtitleInput(this.value)" />
         </div>
 
         <!-- 4. LIVE INTERACTIVE PREVIEW -->
@@ -2471,7 +2471,7 @@
       return json.result;
     }
 
-    const ADMIN_CACHE_KEY = 'bayon_admin_dash_v8_' + (callerChatId || 'default');
+    const ADMIN_CACHE_KEY = 'bayon_admin_dash_v9_' + (callerChatId || 'default');
 
     function readAdminCache() {
       try {
@@ -3085,6 +3085,11 @@
       ripples: '🌊 Water Sparkles'
     };
 
+    function handleThemeSubtitleInput(val) {
+      activeThemeState.subtitle = val;
+      renderThemeLivePreview();
+    }
+
     function renderThemeStudio() {
       const modeBtns = document.querySelectorAll('#theme-mode-selector .mode-option-btn');
       modeBtns.forEach(btn => {
@@ -3097,7 +3102,7 @@
       }
 
       const subInput = document.getElementById('theme-subtitle-input');
-      if (subInput && subInput.value !== (activeThemeState.subtitle || '')) {
+      if (subInput && document.activeElement !== subInput && subInput.value !== (activeThemeState.subtitle || '')) {
         subInput.value = activeThemeState.subtitle || '';
       }
 
@@ -3181,7 +3186,7 @@
       const preset = themePresetsList.find(p => p.themeId === activeThemeState.themeId) || themePresetsList[0];
       const pal = (previewSurfaceMode === 'dark') ? (preset.dark || {}) : (preset.light || {});
       const subInput = document.getElementById('theme-subtitle-input');
-      const liveSubtitle = (subInput && subInput.value.trim()) ? subInput.value.trim() : preset.subtitle;
+      const liveSubtitle = (subInput && subInput.value.trim()) ? subInput.value.trim() : (activeThemeState.subtitle || preset.subtitle);
       const modeBadgeText = activeThemeState.colorMode === 'auto'
         ? '🔄 Auto (Telegram)'
         : (activeThemeState.colorMode === 'dark' ? '🌙 Forced Dark' : '☀️ Forced Light');
@@ -3244,6 +3249,8 @@
         const res = await callAdminApi('saveAdminTheme', payload);
         if (res && res.theme) {
           activeThemeState = Object.assign({}, activeThemeState, res.theme);
+        } else {
+          activeThemeState = Object.assign({}, activeThemeState, payload);
         }
         writeAdminCache();
         renderThemeStudio();
