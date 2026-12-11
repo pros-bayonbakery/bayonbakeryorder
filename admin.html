@@ -1890,7 +1890,6 @@
         </div>
       </div>
 
-      <!-- BULK CONFIRM TOOLBAR (ONLY VISIBLE IF USER HAS canBulkConfirm) -->
       <div id="bulk-confirm-toolbar" class="bulk-toolbar" style="display:none;">
         <span class="bulk-toolbar-info" id="bulk-toolbar-status">⚡ Bulk Confirm Enabled</span>
         <div class="bulk-toolbar-actions">
@@ -1903,7 +1902,6 @@
         <div style="text-align:center; padding: 40px; color:#8e8e93;">Loading Orders...</div>
       </div>
 
-      <!-- STICKY FLOATING CONFIRM BUTTON -->
       <div id="bulk-floating-bar" class="bulk-floating-bar">
         <span id="bulk-selected-count" style="font-size:13px; font-weight:700;">0 selected</span>
         <button type="button" id="btn-bulk-confirm-exec" class="btn-bulk-confirm-exec" onclick="executeBulkConfirm()">✅ Confirm Selected</button>
@@ -2022,7 +2020,6 @@
     <div id="view-theme" class="view-scroll-body" style="display:none;">
       <div class="theme-studio-wrap">
 
-        <!-- 1. LIGHT / DARK / AUTO MODE -->
         <div class="theme-section-card">
           <div class="theme-section-title">
             <span>🌓 Storefront Color Mode</span>
@@ -2048,7 +2045,6 @@
           </div>
         </div>
 
-        <!-- 2. 7 HOLIDAY & BRAND THEMES -->
         <div class="theme-section-card">
           <div class="theme-section-title">
             <span>🎉 Seasonal & Holiday Theme</span>
@@ -2058,7 +2054,6 @@
           <div class="theme-presets-grid" id="theme-presets-grid"></div>
         </div>
 
-        <!-- 3. OPTIONAL SUBTITLE OVERRIDE -->
         <div class="theme-section-card">
           <div class="theme-section-title">
             <span>✍️ Storefront Greeting / Subtitle</span>
@@ -2067,7 +2062,6 @@
           <input type="text" id="theme-subtitle-input" class="form-control" placeholder="e.g. Freshly Baked Daily" oninput="handleThemeSubtitleInput(this.value)" />
         </div>
 
-        <!-- 4. LIVE INTERACTIVE PREVIEW -->
         <div class="theme-section-card">
           <div class="theme-section-title">
             <span>📱 Live Storefront Preview</span>
@@ -2416,9 +2410,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURATION: CLOUDFLARE WORKER API PROXY URL
-    // =========================================================================
     const GAS_API_URL = "https://bayon-api.pros-ea2.workers.dev/";
 
     const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
@@ -2538,9 +2529,6 @@
     let pendingCompressedImage = null;
     let toastTimer = null;
 
-    // =========================================================
-    // THEME STUDIO STATE & PRESET FALLBACKS
-    // =========================================================
     const FALLBACK_THEME_PRESETS = [
       {
         themeId: 'classic',
@@ -2629,9 +2617,6 @@
     };
     let previewSurfaceMode = 'light';
 
-    // ---------------------------------------------------------
-    // STRICT BOOLEAN / YES-NO PARSER FOR BULK CONFIRM
-    // ---------------------------------------------------------
     function parseYesNoFlag(raw) {
       if (raw === true || raw === 1) return true;
       const val = String(raw ?? '').trim().toLowerCase();
@@ -2643,9 +2628,6 @@
       return u.role === 'Admin' || parseYesNoFlag(u.canBulkConfirm);
     }
 
-    // ---------------------------------------------------------
-    // PHOTO COMPRESSOR & PREVIEW HELPERS
-    // ---------------------------------------------------------
     function setItemPhotoPreview(url) {
       const img = document.getElementById('item-photo-preview');
       const empty = document.getElementById('item-photo-empty');
@@ -3242,8 +3224,10 @@
         dark: preset.dark
       };
 
-      btn.disabled = true;
-      btn.innerText = 'Publishing Theme...';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Publishing Theme...';
+      }
 
       try {
         const res = await callAdminApi('saveAdminTheme', payload);
@@ -3254,43 +3238,40 @@
         }
         writeAdminCache();
         renderThemeStudio();
-        btn.disabled = false;
-        btn.innerText = '✨ Save & Publish Storefront Theme';
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '✨ Save & Publish Storefront Theme';
+        }
         showToast('✅ Storefront theme published!');
       } catch (err) {
-        btn.disabled = false;
-        btn.innerText = '✨ Save & Publish Storefront Theme';
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '✨ Save & Publish Storefront Theme';
+        }
         showToast('❌ ' + err.message);
       }
     }
 
-    // ---------------------------------------------------------
-    // DATE RANGE HELPER FOR DEMAND -> ORDERS JUMP
-    // ---------------------------------------------------------
     function resolveDemandDateRange() {
       const todayStr = serverTodayStr || getLocalTodayIso();
       const [y, m, d] = todayStr.split('-').map(Number);
       const baseDate = new Date(Date.UTC(y, m - 1, d));
-
       const fmt = (dt) => dt.toISOString().slice(0, 10);
 
-      if (demandPeriod === 'today') {
-        return { start: todayStr, end: todayStr };
-      } else if (demandPeriod === 'yesterday') {
-        const yest = new Date(baseDate.getTime() - 86400000);
-        const ys = fmt(yest);
+      if (demandPeriod === 'today') return { start: todayStr, end: todayStr };
+      if (demandPeriod === 'yesterday') {
+        const ys = fmt(new Date(baseDate.getTime() - 86400000));
         return { start: ys, end: ys };
-      } else if (demandPeriod === 'week') {
-        const start = new Date(baseDate.getTime() - 6 * 86400000);
-        return { start: fmt(start), end: todayStr };
-      } else if (demandPeriod === 'month') {
-        const start = new Date(Date.UTC(y, m - 1, 1));
-        return { start: fmt(start), end: todayStr };
-      } else if (demandPeriod === 'lastmonth') {
-        const start = new Date(Date.UTC(y, m - 2, 1));
-        const end = new Date(Date.UTC(y, m - 1, 0));
-        return { start: fmt(start), end: fmt(end) };
-      } else if (demandPeriod === 'custom') {
+      }
+      if (demandPeriod === 'week') return { start: fmt(new Date(baseDate.getTime() - 6 * 86400000)), end: todayStr };
+      if (demandPeriod === 'month') return { start: fmt(new Date(Date.UTC(y, m - 1, 1))), end: todayStr };
+      if (demandPeriod === 'lastmonth') {
+        return {
+          start: fmt(new Date(Date.UTC(y, m - 2, 1))),
+          end: fmt(new Date(Date.UTC(y, m - 1, 0)))
+        };
+      }
+      if (demandPeriod === 'custom') {
         return {
           start: demandCustomStart || document.getElementById('demand-start-date').value || todayStr,
           end: demandCustomEnd || document.getElementById('demand-end-date').value || todayStr
@@ -3313,26 +3294,17 @@
       switchTab('orders');
     }
 
-    // ---------------------------------------------------------
-    // TAB 0B: ALL ORDERS INSPECTOR + BULK CONFIRM LOGIC
-    // ---------------------------------------------------------
     function toggleBulkOrderSelection(orderId, checked) {
       if (!canBulkConfirmOrders) return;
-      if (checked) {
-        selectedBulkOrderIds.add(orderId);
-      } else {
-        selectedBulkOrderIds.delete(orderId);
-      }
+      if (checked) selectedBulkOrderIds.add(orderId);
+      else selectedBulkOrderIds.delete(orderId);
       renderAdminOrdersList();
     }
 
     function selectAllVisiblePending() {
       if (!canBulkConfirmOrders) return;
-      const filtered = getFilteredAdminOrders();
-      filtered.forEach(ord => {
-        if (ord.status === 'Pending') {
-          selectedBulkOrderIds.add(ord.orderId);
-        }
+      getFilteredAdminOrders().forEach(ord => {
+        if (ord.status === 'Pending') selectedBulkOrderIds.add(ord.orderId);
       });
       renderAdminOrdersList();
     }
@@ -3385,11 +3357,8 @@
     }
 
     function toggleOrderCardItems(orderId) {
-      if (expandedOrderIds.has(orderId)) {
-        expandedOrderIds.delete(orderId);
-      } else {
-        expandedOrderIds.add(orderId);
-      }
+      if (expandedOrderIds.has(orderId)) expandedOrderIds.delete(orderId);
+      else expandedOrderIds.add(orderId);
       renderAdminOrdersList();
     }
 
@@ -3605,9 +3574,6 @@
       switchTab('orders');
     }
 
-    // ---------------------------------------------------------
-    // TAB 0: LIVE DEMAND
-    // ---------------------------------------------------------
     function setDemandPeriod(period, btnEl) {
       demandPeriod = period;
       document.querySelectorAll('#demand-period-pills .pill').forEach(p => p.classList.remove('active'));
@@ -3739,9 +3705,6 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // TAB 1: MENU & STOCK
-    // ---------------------------------------------------------
     function normalizeStatus(raw) {
       const s = String(raw || 'Yes').trim().toLowerCase();
       if (s === 'out') return 'out';
@@ -3889,11 +3852,8 @@
         const customList = [];
         existingTags.forEach(t => {
           const registeredMatch = allTags.find(rt => rt.name.toLowerCase() === t.toLowerCase());
-          if (registeredMatch) {
-            selectedModalPresetTags.add(registeredMatch.name);
-          } else {
-            customList.push(t);
-          }
+          if (registeredMatch) selectedModalPresetTags.add(registeredMatch.name);
+          else customList.push(t);
         });
         document.getElementById('field-custom-tags').value = customList.join(', ');
       } else {
@@ -3974,9 +3934,6 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // TAB 2: CATEGORIES REGISTER
-    // ---------------------------------------------------------
     function updateCategoryKpis() {
       const total = allCategories.length;
       const active = allCategories.filter(c => normalizeStatus(c.status) === 'yes').length;
@@ -4129,9 +4086,6 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // TAB 2B: PRODUCT TAGS & DATE SCHEDULER LOGIC
-    // ---------------------------------------------------------
     function computeTagScheduleState(tag) {
       if (normalizeStatus(tag.status) === 'no') return 'disabled';
       const today = serverTodayStr;
@@ -4359,9 +4313,6 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // TAB 3: USERS, ROLES & PER-USER BULK CONFIRM PERMISSION
-    // ---------------------------------------------------------
     function updateUserKpis() {
       document.getElementById('kpi-role-admin').innerText = allUsers.filter(u => u.role === 'Admin').length;
       document.getElementById('kpi-role-manager').innerText = allUsers.filter(u => u.role === 'Manager').length;
@@ -4596,9 +4547,6 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // TAB 4: ROLE PERMISSIONS MATRIX
-    // ---------------------------------------------------------
     function renderPermissionsMatrix() {
       const tbody = document.getElementById('perm-table-body');
       if (!tbody) return;
