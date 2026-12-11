@@ -219,6 +219,317 @@
     }
 
     /* ========================================================= */
+    /* STOREFRONT THEME & APPEARANCE STUDIO                      */
+    /* ========================================================= */
+    .theme-studio-wrap {
+      padding: 12px 12px 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .theme-section-card {
+      background: #ffffff;
+      border: 1px solid #e5e5ea;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .theme-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1c1c1e;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .theme-section-sub {
+      font-size: 12px;
+      color: #636366;
+      margin-bottom: 12px;
+    }
+
+    .mode-segment-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-option-btn {
+      border: 1.5px solid #e5e5ea;
+      background: #f9f9fb;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mode-option-btn .mode-ico {
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .mode-option-btn .mode-lbl {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1c1c1e;
+    }
+
+    .mode-option-btn .mode-desc {
+      font-size: 10.5px;
+      color: #636366;
+    }
+
+    .mode-option-btn.active {
+      border-color: #1c1c1e;
+      background: #1c1c1e;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .mode-option-btn.active .mode-lbl {
+      color: #f5c542;
+    }
+
+    .mode-option-btn.active .mode-desc {
+      color: #d1d1d6;
+    }
+
+    .theme-presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .theme-preset-card {
+      border: 2px solid #e5e5ea;
+      border-radius: 14px;
+      padding: 12px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      text-align: left;
+    }
+
+    .theme-preset-card:hover {
+      border-color: #9ca3af;
+      transform: translateY(-1px);
+    }
+
+    .theme-preset-card.selected {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.14);
+    }
+
+    .theme-preset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .theme-preset-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1c1c1e;
+    }
+
+    .theme-preset-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .theme-selected-check {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #ffffff;
+      display: none;
+    }
+
+    .theme-preset-card.selected .theme-selected-check {
+      display: inline-block;
+    }
+
+    .theme-preset-sub {
+      font-size: 11.5px;
+      color: #636366;
+      line-height: 1.35;
+    }
+
+    .theme-swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .theme-swatches {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .theme-effect-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f2f2f7;
+      color: #48484a;
+    }
+
+    /* Live Storefront Preview Box */
+    .storefront-preview-shell {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #d1d1d6;
+      transition: all 0.25s ease;
+    }
+
+    .preview-surface-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .preview-surface-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d1d6;
+      background: #f2f2f7;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preview-surface-btn.active {
+      background: #1c1c1e;
+      color: #f5c542;
+      border-color: #1c1c1e;
+    }
+
+    .preview-header-bar {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-brand-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .preview-brand-sub {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .preview-decor-strip {
+      height: 5px;
+      width: 100%;
+    }
+
+    .preview-body-area {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-pills-row {
+      display: flex;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .preview-cat-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .preview-item-card {
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-add-btn {
+      padding: 6px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+    }
+
+    .btn-publish-theme {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: #1c1c1e;
+      color: #f5c542;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-publish-theme:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* ========================================================= */
     /* SIDEBAR NAVIGATION                                        */
     /* ========================================================= */
     .sidebar-backdrop {
@@ -1438,6 +1749,7 @@
       <button type="button" class="side-link" id="nav-btn-menu" onclick="switchTab('menu')">🥐 Menu & Stock</button>
       <button type="button" class="side-link" id="nav-btn-categories" onclick="switchTab('categories')">🏷️ Categories</button>
       <button type="button" class="side-link" id="nav-btn-tags" onclick="switchTab('tags')">🔖 Product Tags</button>
+      <button type="button" class="side-link" id="nav-btn-theme" onclick="switchTab('theme')">🎨 Storefront Theme</button>
       <button type="button" class="side-link" id="nav-btn-users" style="display:none;" onclick="switchTab('users')">👥 Users & Roles</button>
       <button type="button" class="side-link" id="nav-btn-permissions" style="display:none;" onclick="switchTab('permissions')">🛡️ Permissions</button>
     </nav>
@@ -1702,6 +2014,74 @@
       </div>
 
       <div class="list-container" id="tag-list-container"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2C: STOREFRONT THEME & LIGHT/DARK APPEARANCE STUDIO   -->
+    <!-- ========================================================= -->
+    <div id="view-theme" class="view-scroll-body" style="display:none;">
+      <div class="theme-studio-wrap">
+
+        <!-- 1. LIGHT / DARK / AUTO MODE -->
+        <div class="theme-section-card">
+          <div class="theme-section-title">
+            <span>🌓 Storefront Color Mode</span>
+            <span id="theme-last-saved-badge" style="font-size:11px; color:#636366; font-weight:600;"></span>
+          </div>
+          <div class="theme-section-sub">Choose whether the customer storefront follows Telegram's theme or locks into Light or Dark mode.</div>
+          <div class="mode-segment-grid" id="theme-mode-selector">
+            <button type="button" class="mode-option-btn active" data-mode="auto" onclick="selectThemeColorMode('auto')">
+              <span class="mode-ico">🔄</span>
+              <span class="mode-lbl">Auto Sync</span>
+              <span class="mode-desc">Follows Telegram</span>
+            </button>
+            <button type="button" class="mode-option-btn" data-mode="light" onclick="selectThemeColorMode('light')">
+              <span class="mode-ico">☀️</span>
+              <span class="mode-lbl">Light Mode</span>
+              <span class="mode-desc">Always Bright</span>
+            </button>
+            <button type="button" class="mode-option-btn" data-mode="dark" onclick="selectThemeColorMode('dark')">
+              <span class="mode-ico">🌙</span>
+              <span class="mode-lbl">Dark Mode</span>
+              <span class="mode-desc">Always Dark</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. 7 HOLIDAY & BRAND THEMES -->
+        <div class="theme-section-card">
+          <div class="theme-section-title">
+            <span>🎉 Seasonal & Holiday Theme</span>
+            <span id="selected-theme-name-pill" class="badge" style="background:#fef3c7; color:#b45309;">Classic Bayon</span>
+          </div>
+          <div class="theme-section-sub">Select a theme below. Each theme automatically includes tailored Light & Dark color palettes and festive effects.</div>
+          <div class="theme-presets-grid" id="theme-presets-grid"></div>
+        </div>
+
+        <!-- 3. OPTIONAL SUBTITLE OVERRIDE -->
+        <div class="theme-section-card">
+          <div class="theme-section-title">
+            <span>✍️ Storefront Greeting / Subtitle</span>
+          </div>
+          <div class="theme-section-sub">Displayed directly below "Bayon Bakery" in the customer storefront header.</div>
+          <input type="text" id="theme-subtitle-input" class="form-control" placeholder="e.g. Freshly Baked Daily" oninput="renderThemeLivePreview()" />
+        </div>
+
+        <!-- 4. LIVE INTERACTIVE PREVIEW -->
+        <div class="theme-section-card">
+          <div class="theme-section-title">
+            <span>📱 Live Storefront Preview</span>
+            <div class="preview-surface-tabs">
+              <button type="button" class="preview-surface-btn active" id="prev-btn-light" onclick="setPreviewSurface('light')">☀️ Light</button>
+              <button type="button" class="preview-surface-btn" id="prev-btn-dark" onclick="setPreviewSurface('dark')">🌙 Dark</button>
+            </div>
+          </div>
+          <div class="theme-section-sub">Preview how customers see your storefront header, category chips, and item cards.</div>
+          <div id="theme-live-preview-container"></div>
+        </div>
+
+        <button type="button" id="btn-save-theme" class="btn-publish-theme" onclick="publishStorefrontTheme()">✨ Save & Publish Storefront Theme</button>
+      </div>
     </div>
 
     <!-- ========================================================= -->
@@ -2091,7 +2471,7 @@
       return json.result;
     }
 
-    const ADMIN_CACHE_KEY = 'bayon_admin_dash_v7_' + (callerChatId || 'default');
+    const ADMIN_CACHE_KEY = 'bayon_admin_dash_v8_' + (callerChatId || 'default');
 
     function readAdminCache() {
       try {
@@ -2112,7 +2492,9 @@
           categories: allCategories,
           tags: allTags,
           users: allUsers,
-          permissions: allPermissions
+          permissions: allPermissions,
+          activeTheme: activeThemeState,
+          themePresets: themePresetsList
         }));
       } catch (e) {}
     }
@@ -2155,6 +2537,97 @@
     let selectedModalPresetTags = new Set();
     let pendingCompressedImage = null;
     let toastTimer = null;
+
+    // =========================================================
+    // THEME STUDIO STATE & PRESET FALLBACKS
+    // =========================================================
+    const FALLBACK_THEME_PRESETS = [
+      {
+        themeId: 'classic',
+        themeName: 'Classic Bayon',
+        subtitle: 'Freshly Baked Daily',
+        effect: 'none',
+        badgeIcon: '🥐',
+        decorStrip: 'none',
+        light: { primary: '#1c1c1e', accent: '#f5c542', accentText: '#111111', highlight: '#d99b00', bg: '#f5f5f7', surface: '#ffffff', surfaceAlt: '#ececf0', text: '#1c1c1e', textMuted: '#6e6e73', border: '#e5e5ea' },
+        dark:  { primary: '#f5c542', accent: '#f5c542', accentText: '#111111', highlight: '#ffd86b', bg: '#121214', surface: '#1c1c1f', surfaceAlt: '#26262a', text: '#f5f5f7', textMuted: '#98989d', border: '#2c2c30' }
+      },
+      {
+        themeId: 'christmas',
+        themeName: 'Christmas & New Year',
+        subtitle: 'Season’s Greetings & Festive Treats',
+        effect: 'snow',
+        badgeIcon: '🎄',
+        decorStrip: 'holly',
+        light: { primary: '#14452f', accent: '#c81d25', accentText: '#ffffff', highlight: '#d4af37', bg: '#f4f7f5', surface: '#ffffff', surfaceAlt: '#e8efe9', text: '#132a1e', textMuted: '#526b5c', border: '#d5e2d9' },
+        dark:  { primary: '#2d7a53', accent: '#e0313a', accentText: '#ffffff', highlight: '#f5c542', bg: '#0d1a14', surface: '#15261e', surfaceAlt: '#1e352a', text: '#f1f7f3', textMuted: '#95b2a1', border: '#243e31' }
+      },
+      {
+        themeId: 'cny',
+        themeName: 'Chinese New Year',
+        subtitle: 'Prosperity, Joy & Golden Pastries',
+        effect: 'lanterns',
+        badgeIcon: '🏮',
+        decorStrip: 'lantern-lattice',
+        light: { primary: '#9e1118', accent: '#d91e2a', accentText: '#ffffff', highlight: '#e6a817', bg: '#fdf6f0', surface: '#ffffff', surfaceAlt: '#f9e8dc', text: '#2b0d0e', textMuted: '#7a4b4d', border: '#f0d5c8' },
+        dark:  { primary: '#d92632', accent: '#e63946', accentText: '#ffffff', highlight: '#ffd166', bg: '#1a0b0c', surface: '#261113', surfaceAlt: '#36181b', text: '#fdf2f2', textMuted: '#c49598', border: '#451f23' }
+      },
+      {
+        themeId: 'valentine',
+        themeName: "Valentine's Day",
+        subtitle: 'Baked with Love & Sweetness',
+        effect: 'hearts',
+        badgeIcon: '💝',
+        decorStrip: 'hearts',
+        light: { primary: '#9d174d', accent: '#e11d48', accentText: '#ffffff', highlight: '#f43f5e', bg: '#fff5f7', surface: '#ffffff', surfaceAlt: '#ffe4ea', text: '#3b0d1e', textMuted: '#884d63', border: '#fecdd8' },
+        dark:  { primary: '#db2777', accent: '#f43f5e', accentText: '#ffffff', highlight: '#fda4af', bg: '#1b0d13', surface: '#27131c', surfaceAlt: '#361a27', text: '#fff1f5', textMuted: '#c996a8', border: '#472233' }
+      },
+      {
+        themeId: 'kny',
+        themeName: 'Khmer New Year (Choul Chnam Thmey)',
+        subtitle: 'សួស្តីឆ្នាំថ្មី — Festive Angkor Blessings',
+        effect: 'jasmine',
+        badgeIcon: '🪷',
+        decorStrip: 'kbach',
+        light: { primary: '#1e3a8a', accent: '#eab308', accentText: '#1a1400', highlight: '#d97706', bg: '#fcf9f0', surface: '#ffffff', surfaceAlt: '#f5eedc', text: '#1e1b18', textMuted: '#6b6254', border: '#eadfc4' },
+        dark:  { primary: '#3b82f6', accent: '#f5c542', accentText: '#141000', highlight: '#fbbf24', bg: '#12131a', surface: '#1b1d26', surfaceAlt: '#262936', text: '#faf6eb', textMuted: '#a6a090', border: '#323647' }
+      },
+      {
+        themeId: 'pchumben',
+        themeName: 'Pchum Ben Day',
+        subtitle: 'បុណ្យភ្ជុំបិណ្ឌ — Warm Heritage & Offerings',
+        effect: 'lotus',
+        badgeIcon: '🌼',
+        decorStrip: 'lotus-border',
+        light: { primary: '#78350f', accent: '#d97706', accentText: '#ffffff', highlight: '#b45309', bg: '#faf6f0', surface: '#ffffff', surfaceAlt: '#f2e8da', text: '#291a0e', textMuted: '#735c47', border: '#e6d5c1' },
+        dark:  { primary: '#b45309', accent: '#f59e0b', accentText: '#170d00', highlight: '#fbbf24', bg: '#17120e', surface: '#221b15', surfaceAlt: '#30261e', text: '#f9f3eb', textMuted: '#b5a392', border: '#3f3227' }
+      },
+      {
+        themeId: 'waterfestival',
+        themeName: 'Water Festival (Bon Om Touk)',
+        subtitle: 'បុណ្យអុំទូក — Moonlight River Celebrations',
+        effect: 'ripples',
+        badgeIcon: '🚤',
+        decorStrip: 'waves',
+        light: { primary: '#0f294a', accent: '#0284c7', accentText: '#ffffff', highlight: '#eab308', bg: '#f0f6fa', surface: '#ffffff', surfaceAlt: '#e0edf5', text: '#0c1e35', textMuted: '#4e6885', border: '#cbe0ee' },
+        dark:  { primary: '#1d4ed8', accent: '#38bdf8', accentText: '#081826', highlight: '#facc15', bg: '#0a1320', surface: '#111e30', surfaceAlt: '#192b42', text: '#eff6ff', textMuted: '#8ea8c7', border: '#223854' }
+      }
+    ];
+
+    let themePresetsList = [...FALLBACK_THEME_PRESETS];
+    let activeThemeState = {
+      themeId: 'classic',
+      themeName: 'Classic Bayon',
+      subtitle: 'Freshly Baked Daily',
+      colorMode: 'auto',
+      effect: 'none',
+      badgeIcon: '🥐',
+      decorStrip: 'none',
+      light: FALLBACK_THEME_PRESETS[0].light,
+      dark: FALLBACK_THEME_PRESETS[0].dark,
+      updatedAt: ''
+    };
+    let previewSurfaceMode = 'light';
 
     // ---------------------------------------------------------
     // STRICT BOOLEAN / YES-NO PARSER FOR BULK CONFIRM
@@ -2329,6 +2802,7 @@
       menu: '🥐 Menu & Stock',
       categories: '🏷️ Categories',
       tags: '🔖 Product Tags',
+      theme: '🎨 Storefront Theme',
       users: '👥 Users & Roles',
       permissions: '🛡️ Role Permissions'
     };
@@ -2428,23 +2902,35 @@
       allUsers = data.users || [];
       allPermissions = data.permissions || [];
 
+      if (Array.isArray(data.themePresets) && data.themePresets.length > 0) {
+        themePresetsList = data.themePresets;
+      }
+      if (data.activeTheme && data.activeTheme.themeId) {
+        activeThemeState = Object.assign({}, activeThemeState, data.activeTheme);
+        if (activeThemeState.colorMode === 'dark') previewSurfaceMode = 'dark';
+        else previewSurfaceMode = 'light';
+      }
+
       syncBulkConfirmAccess(data.canBulkConfirm);
 
       const canViewDemand = canRoleDo('view_demand');
       const canViewOrders = canRoleDo('view_orders') || canBulkConfirmOrders;
+      const canManageMenu = canRoleDo('manage_menu');
       const demandNavBtn = document.getElementById('nav-btn-demand');
       const ordersNavBtn = document.getElementById('nav-btn-orders');
       const menuNavBtn = document.getElementById('nav-btn-menu');
       const catNavBtn = document.getElementById('nav-btn-categories');
       const tagNavBtn = document.getElementById('nav-btn-tags');
+      const themeNavBtn = document.getElementById('nav-btn-theme');
       const usersNavBtn = document.getElementById('nav-btn-users');
       const permNavBtn = document.getElementById('nav-btn-permissions');
 
       demandNavBtn.style.display = canViewDemand ? 'flex' : 'none';
       ordersNavBtn.style.display = canViewOrders ? 'flex' : 'none';
-      menuNavBtn.style.display = canRoleDo('manage_menu') ? 'flex' : 'none';
+      menuNavBtn.style.display = canManageMenu ? 'flex' : 'none';
       catNavBtn.style.display = canRoleDo('manage_categories') ? 'flex' : 'none';
       tagNavBtn.style.display = canRoleDo('manage_tags') ? 'flex' : 'none';
+      themeNavBtn.style.display = canManageMenu ? 'flex' : 'none';
       usersNavBtn.style.display = canRoleDo('view_users') ? 'flex' : 'none';
       permNavBtn.style.display = (callerRole === 'Admin') ? 'flex' : 'none';
 
@@ -2461,9 +2947,10 @@
       const allowedTabOrder = [
         { tab: 'demand', allowed: canViewDemand },
         { tab: 'orders', allowed: canViewOrders },
-        { tab: 'menu', allowed: canRoleDo('manage_menu') },
+        { tab: 'menu', allowed: canManageMenu },
         { tab: 'categories', allowed: canRoleDo('manage_categories') },
         { tab: 'tags', allowed: canRoleDo('manage_tags') },
+        { tab: 'theme', allowed: canManageMenu },
         { tab: 'users', allowed: canRoleDo('view_users') },
         { tab: 'permissions', allowed: callerRole === 'Admin' }
       ];
@@ -2480,6 +2967,7 @@
       renderCategoryList();
       updateTagKpis();
       renderTagList();
+      renderThemeStudio();
 
       if (canRoleDo('view_users')) {
         updateUserKpis();
@@ -2530,6 +3018,7 @@
       document.getElementById('nav-btn-menu').classList.toggle('active', tab === 'menu');
       document.getElementById('nav-btn-categories').classList.toggle('active', tab === 'categories');
       document.getElementById('nav-btn-tags').classList.toggle('active', tab === 'tags');
+      document.getElementById('nav-btn-theme').classList.toggle('active', tab === 'theme');
       document.getElementById('nav-btn-users').classList.toggle('active', tab === 'users');
       document.getElementById('nav-btn-permissions').classList.toggle('active', tab === 'permissions');
 
@@ -2540,6 +3029,7 @@
       document.getElementById('view-menu').style.display = (tab === 'menu') ? 'flex' : 'none';
       document.getElementById('view-categories').style.display = (tab === 'categories') ? 'flex' : 'none';
       document.getElementById('view-tags').style.display = (tab === 'tags') ? 'flex' : 'none';
+      document.getElementById('view-theme').style.display = (tab === 'theme') ? 'flex' : 'none';
       document.getElementById('view-users').style.display = (tab === 'users') ? 'flex' : 'none';
       document.getElementById('view-permissions').style.display = (tab === 'permissions') ? 'flex' : 'none';
       updateHeaderButton();
@@ -2549,12 +3039,14 @@
         loadDemandDashboard();
       } else if (tab === 'orders') {
         loadAdminAllOrders();
+      } else if (tab === 'theme') {
+        renderThemeStudio();
       }
     }
 
     function updateHeaderButton() {
       const btn = document.getElementById('header-add-btn');
-      if (activeTab === 'demand' || activeTab === 'orders' || activeTab === 'permissions') {
+      if (activeTab === 'demand' || activeTab === 'orders' || activeTab === 'permissions' || activeTab === 'theme') {
         btn.style.display = 'none';
       } else if (activeTab === 'menu' && canRoleDo('manage_menu')) {
         btn.style.display = 'inline-block';
@@ -2578,6 +3070,191 @@
       else if (activeTab === 'categories' && canRoleDo('manage_categories')) openCatModal();
       else if (activeTab === 'tags' && canRoleDo('manage_tags')) openTagModal();
       else if (activeTab === 'users' && canRoleDo('manage_users')) openUserModal();
+    }
+
+    // =========================================================
+    // STOREFRONT THEME & LIGHT/DARK STUDIO FUNCTIONS
+    // =========================================================
+    const EFFECT_LABELS = {
+      none: '✨ Clean Classic',
+      snow: '❄️ Snowflakes',
+      lanterns: '🏮 Glowing Lanterns',
+      hearts: '💕 Floating Hearts',
+      jasmine: '🌸 Jasmine Petals',
+      lotus: '🌼 Golden Lotus',
+      ripples: '🌊 Water Sparkles'
+    };
+
+    function renderThemeStudio() {
+      const modeBtns = document.querySelectorAll('#theme-mode-selector .mode-option-btn');
+      modeBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-mode') === activeThemeState.colorMode);
+      });
+
+      const savedBadge = document.getElementById('theme-last-saved-badge');
+      if (savedBadge) {
+        savedBadge.innerText = activeThemeState.updatedAt ? ('Saved ' + activeThemeState.updatedAt) : '';
+      }
+
+      const subInput = document.getElementById('theme-subtitle-input');
+      if (subInput && subInput.value !== (activeThemeState.subtitle || '')) {
+        subInput.value = activeThemeState.subtitle || '';
+      }
+
+      const selectedPreset = themePresetsList.find(p => p.themeId === activeThemeState.themeId) || themePresetsList[0];
+      const pillEl = document.getElementById('selected-theme-name-pill');
+      if (pillEl && selectedPreset) {
+        pillEl.innerText = selectedPreset.badgeIcon + ' ' + selectedPreset.themeName;
+      }
+
+      const gridEl = document.getElementById('theme-presets-grid');
+      if (gridEl) {
+        gridEl.innerHTML = themePresetsList.map(preset => {
+          const isSelected = preset.themeId === activeThemeState.themeId;
+          const l = preset.light || {};
+          const d = preset.dark || {};
+          const safeId = escapeJsAttr(preset.themeId);
+          return '<button type="button" class="theme-preset-card ' + (isSelected ? 'selected' : '') + '" onclick="selectThemePreset(\'' + safeId + '\')">' +
+            '<div class="theme-preset-top">' +
+              '<div class="theme-preset-badge">' +
+                '<span class="theme-preset-icon" style="background:' + escapeHtml(l.surfaceAlt || '#f2f2f7') + ';">' + escapeHtml(preset.badgeIcon) + '</span>' +
+                '<span>' + escapeHtml(preset.themeName) + '</span>' +
+              '</div>' +
+              '<span class="theme-selected-check">✓ Active</span>' +
+            '</div>' +
+            '<div class="theme-preset-sub">' + escapeHtml(preset.subtitle) + '</div>' +
+            '<div class="theme-swatch-row">' +
+              '<div class="theme-swatches">' +
+                '<span class="swatch-dot" title="Light Primary" style="background:' + escapeHtml(l.primary) + ';"></span>' +
+                '<span class="swatch-dot" title="Light Accent" style="background:' + escapeHtml(l.accent) + ';"></span>' +
+                '<span class="swatch-dot" title="Light Background" style="background:' + escapeHtml(l.bg) + ';"></span>' +
+                '<span class="swatch-dot" title="Dark Surface" style="background:' + escapeHtml(d.surface) + ';"></span>' +
+              '</div>' +
+              '<span class="theme-effect-tag">' + (EFFECT_LABELS[preset.effect] || '✨ Festive') + '</span>' +
+            '</div>' +
+          '</button>';
+        }).join('');
+      }
+
+      renderThemeLivePreview();
+    }
+
+    function selectThemeColorMode(mode) {
+      activeThemeState.colorMode = mode;
+      if (mode === 'dark') previewSurfaceMode = 'dark';
+      else if (mode === 'light') previewSurfaceMode = 'light';
+      renderThemeStudio();
+    }
+
+    function selectThemePreset(themeId) {
+      const preset = themePresetsList.find(p => p.themeId === themeId);
+      if (!preset) return;
+      activeThemeState = Object.assign({}, activeThemeState, {
+        themeId: preset.themeId,
+        themeName: preset.themeName,
+        subtitle: preset.subtitle,
+        effect: preset.effect,
+        badgeIcon: preset.badgeIcon,
+        decorStrip: preset.decorStrip,
+        light: preset.light,
+        dark: preset.dark
+      });
+      const subInput = document.getElementById('theme-subtitle-input');
+      if (subInput) subInput.value = preset.subtitle;
+      renderThemeStudio();
+    }
+
+    function setPreviewSurface(surface) {
+      previewSurfaceMode = surface === 'dark' ? 'dark' : 'light';
+      renderThemeLivePreview();
+    }
+
+    function renderThemeLivePreview() {
+      const prevLightBtn = document.getElementById('prev-btn-light');
+      const prevDarkBtn = document.getElementById('prev-btn-dark');
+      if (prevLightBtn) prevLightBtn.classList.toggle('active', previewSurfaceMode === 'light');
+      if (prevDarkBtn) prevDarkBtn.classList.toggle('active', previewSurfaceMode === 'dark');
+
+      const container = document.getElementById('theme-live-preview-container');
+      if (!container) return;
+
+      const preset = themePresetsList.find(p => p.themeId === activeThemeState.themeId) || themePresetsList[0];
+      const pal = (previewSurfaceMode === 'dark') ? (preset.dark || {}) : (preset.light || {});
+      const subInput = document.getElementById('theme-subtitle-input');
+      const liveSubtitle = (subInput && subInput.value.trim()) ? subInput.value.trim() : preset.subtitle;
+      const modeBadgeText = activeThemeState.colorMode === 'auto'
+        ? '🔄 Auto (Telegram)'
+        : (activeThemeState.colorMode === 'dark' ? '🌙 Forced Dark' : '☀️ Forced Light');
+
+      const isClassic = preset.themeId === 'classic';
+      const headerBg = isClassic ? pal.surface : pal.primary;
+      const headerText = isClassic ? pal.text : '#ffffff';
+
+      container.innerHTML =
+        '<div class="storefront-preview-shell" style="background:' + escapeHtml(pal.bg) + '; border-color:' + escapeHtml(pal.border) + ';">' +
+          '<div class="preview-header-bar" style="background:' + escapeHtml(headerBg) + '; color:' + escapeHtml(headerText) + ';">' +
+            '<div class="preview-brand-row">' +
+              '<span style="font-size:22px;">' + escapeHtml(preset.badgeIcon) + '</span>' +
+              '<div>' +
+                '<div class="preview-brand-title">Bayon Bakery</div>' +
+                '<div class="preview-brand-sub">' + escapeHtml(liveSubtitle) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<span style="font-size:10.5px; font-weight:700; padding:4px 8px; border-radius:8px; background:' + escapeHtml(pal.accent) + '; color:' + escapeHtml(pal.accentText) + ';">' + modeBadgeText + '</span>' +
+          '</div>' +
+          '<div class="preview-decor-strip" style="background:linear-gradient(90deg, ' + escapeHtml(pal.accent) + ', ' + escapeHtml(pal.highlight) + ', ' + escapeHtml(pal.accent) + ');"></div>' +
+          '<div class="preview-body-area">' +
+            '<div class="preview-pills-row">' +
+              '<span class="preview-cat-pill" style="background:' + escapeHtml(pal.accent) + '; color:' + escapeHtml(pal.accentText) + ';">All Items</span>' +
+              '<span class="preview-cat-pill" style="background:' + escapeHtml(pal.surface) + '; color:' + escapeHtml(pal.textMuted) + '; border:1px solid ' + escapeHtml(pal.border) + ';">Pastries</span>' +
+              '<span class="preview-cat-pill" style="background:' + escapeHtml(pal.surface) + '; color:' + escapeHtml(pal.textMuted) + '; border:1px solid ' + escapeHtml(pal.border) + ';">Cakes</span>' +
+            '</div>' +
+            '<div class="preview-item-card" style="background:' + escapeHtml(pal.surface) + '; border:1px solid ' + escapeHtml(pal.border) + ';">' +
+              '<div>' +
+                '<div style="font-size:14px; font-weight:700; color:' + escapeHtml(pal.text) + ';">នំប៉័ងស្នូលពងមាន់</div>' +
+                '<div style="font-size:11px; color:' + escapeHtml(pal.textMuted) + '; margin-top:2px;">BY-101 · ' + (EFFECT_LABELS[preset.effect] || 'Classic') + '</div>' +
+              '</div>' +
+              '<button type="button" class="preview-add-btn" style="background:' + escapeHtml(pal.accent) + '; color:' + escapeHtml(pal.accentText) + ';">+ Add</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    async function publishStorefrontTheme() {
+      const btn = document.getElementById('btn-save-theme');
+      const subInput = document.getElementById('theme-subtitle-input');
+      const preset = themePresetsList.find(p => p.themeId === activeThemeState.themeId) || themePresetsList[0];
+
+      const payload = {
+        themeId: preset.themeId,
+        themeName: preset.themeName,
+        subtitle: (subInput && subInput.value.trim()) ? subInput.value.trim() : preset.subtitle,
+        colorMode: activeThemeState.colorMode || 'auto',
+        effect: preset.effect,
+        badgeIcon: preset.badgeIcon,
+        decorStrip: preset.decorStrip,
+        light: preset.light,
+        dark: preset.dark
+      };
+
+      btn.disabled = true;
+      btn.innerText = 'Publishing Theme...';
+
+      try {
+        const res = await callAdminApi('saveAdminTheme', payload);
+        if (res && res.theme) {
+          activeThemeState = Object.assign({}, activeThemeState, res.theme);
+        }
+        writeAdminCache();
+        renderThemeStudio();
+        btn.disabled = false;
+        btn.innerText = '✨ Save & Publish Storefront Theme';
+        showToast('✅ Storefront theme published!');
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = '✨ Save & Publish Storefront Theme';
+        showToast('❌ ' + err.message);
+      }
     }
 
     // ---------------------------------------------------------
