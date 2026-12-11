@@ -2306,17 +2306,15 @@
       updateCartSummary();
     };
 
-    // Hydrate cached/URL theme & mode immediately before first paint
+    // Clear any previously cached server themes so only the menu remains cached in localStorage
     (function initInitialTheme() {
       try {
-        const savedTheme = localStorage.getItem(THEME_CACHE_KEY);
-        const savedServerMode = localStorage.getItem(SERVER_MODE_CACHE_KEY);
+        localStorage.removeItem(THEME_CACHE_KEY);
+        localStorage.removeItem(SERVER_MODE_CACHE_KEY);
+        localStorage.removeItem(THEME_OVERRIDES_CACHE_KEY);
+
         const savedUserMode = localStorage.getItem(USER_MODE_OVERRIDE_KEY);
-        const savedOverrides = localStorage.getItem(THEME_OVERRIDES_CACHE_KEY);
-        if (savedTheme) activeThemeKey = normalizeThemeKey(savedTheme);
-        if (savedServerMode) serverColorMode = normalizeColorMode(savedServerMode);
         if (savedUserMode) userColorModeOverride = normalizeColorMode(savedUserMode);
-        if (savedOverrides) activeThemeOverrides = JSON.parse(savedOverrides) || {};
       } catch (e) {}
 
       const urlTheme = urlParams.get('theme');
@@ -2933,12 +2931,6 @@
         prevOverridesJson !== nextOverridesJson
       );
 
-      try {
-        if (extracted.theme) localStorage.setItem(THEME_CACHE_KEY, normalizeThemeKey(extracted.theme));
-        if (extracted.colorMode) localStorage.setItem(SERVER_MODE_CACHE_KEY, nextServerMode);
-        localStorage.setItem(THEME_OVERRIDES_CACHE_KEY, nextOverridesJson);
-      } catch (e) {}
-
       applyStorefrontTheme(nextTheme, nextServerMode, nextOverrides);
       return changed;
     }
@@ -2964,22 +2956,26 @@
       updateCartSummary();
 
       const cacheBust = Date.now();
+      let liveThemeSynced = false;
 
-      // Fetch active storefront theme directly (fast, independent of storefront payload)
+      // Fetch active storefront theme directly (never cached in localStorage)
       fetch(`${GAS_API_URL}?action=get_theme&_t=${cacheBust}`, {
         cache: 'no-store'
       })
         .then(res => res.json())
         .then(themeData => {
-          if (syncThemeFromPayload(themeData)) {
-            renderCategories();
-            renderMenu();
-            updateCartSummary();
+          if (themeData && themeData.ok && themeData.theme) {
+            liveThemeSynced = true;
+            if (syncThemeFromPayload(themeData)) {
+              renderCategories();
+              renderMenu();
+              updateCartSummary();
+            }
           }
         })
         .catch(() => {});
 
-      // Fetch live Menu, Tag Styles & Active Theme Config (bypass browser HTTP cache)
+      // Fetch live Menu & Tag Styles (keeps MENU_CACHE_KEY & TAG_STYLES_CACHE_KEY)
       fetch(`${GAS_API_URL}?action=get_storefront&initData=${encodeURIComponent(initDataRaw)}&_t=${cacheBust}`, {
         cache: 'no-store'
       })
@@ -2992,7 +2988,10 @@
             return;
           }
 
-          const themeUpdated = syncThemeFromPayload(data);
+          let themeUpdated = false;
+          if (!liveThemeSynced) {
+            themeUpdated = syncThemeFromPayload(data);
+          }
 
           if (data.tagStyles && typeof data.tagStyles === 'object') {
             serverTagStyles = data.tagStyles;
